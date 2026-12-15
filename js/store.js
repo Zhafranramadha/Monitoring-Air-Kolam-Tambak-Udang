@@ -738,10 +738,11 @@ function addStorePond(pondData, targetUsername = null) {
       }
     }
   }
+  let syncPromise = null;
   if (typeof syncPondToSupabase === "function") {
-    syncPondToSupabase(newPond, cleanUser);
+    syncPromise = syncPondToSupabase(newPond, cleanUser);
   }
-  return { success: true, pond: newPond };
+  return { success: true, pond: newPond, syncPromise };
 }
 
 function getStorePondById(pondId, targetUsername = null) {
@@ -781,8 +782,9 @@ function updateStorePond(pondId, updatedData, targetUsername = null) {
   ponds[index].updated_at = new Date().toISOString();
 
   saveStorePonds(ponds, targetUsername);
+  let syncPromise = null;
   if (typeof syncPondToSupabase === "function") {
-    syncPondToSupabase(ponds[index], targetUsername);
+    syncPromise = syncPondToSupabase(ponds[index], targetUsername);
   }
 
   // Perbarui juga nama kolam pada seluruh riwayat pengukuran yang merujuk kolam ini
@@ -798,7 +800,7 @@ function updateStorePond(pondId, updatedData, targetUsername = null) {
     saveStoreMeasurementList(measurements, targetUsername);
   }
 
-  return { success: true, pond: ponds[index] };
+  return { success: true, pond: ponds[index], syncPromise };
 }
 
 async function deleteStorePond(pondId, targetUsername = null) {
@@ -1190,11 +1192,11 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
       }
     }
 
-    // Sinkronisasi ke database cloud Supabase dengan timeout pengaman 3.5 detik agar navigasi tidak memutus request
+    // Sinkronisasi ke database cloud Supabase dengan timeout pengaman 6 detik agar jaringan seluler sempat mengirim data
     try {
       if (typeof syncMeasurementToSupabase === "function") {
         const syncPromise = syncMeasurementToSupabase(measurement, targetUsername);
-        const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 3500));
+        const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 6000));
         const syncRes = await Promise.race([syncPromise, timeoutPromise]);
         if (syncRes && syncRes.id) {
           measurement.id = syncRes.id;
@@ -1373,8 +1375,10 @@ function updateStoreMeasurement(id, updatedData, targetUsername = null) {
     }
   }
 
-  // Sinkronkan perubahan ke Supabase Cloud
-  syncMeasurementToSupabase(list[index], targetUsername).catch(() => {});
+  // Sinkronkan perubahan ke Supabase Cloud (mode update)
+  if (typeof syncMeasurementToSupabase === "function") {
+    syncMeasurementToSupabase(list[index], targetUsername, true).catch(() => {});
+  }
 
   // Sinkronkan DOC kolam
   const pondId = list[index].pond_id;

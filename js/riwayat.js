@@ -114,15 +114,12 @@ function initRiwayat() {
 
   const triggerSync = () => {
     if (typeof syncAllWithSupabase === "function") {
-      syncAllWithSupabase().catch(() => {});
+      const localEmpty = getStorePonds().length === 0 || getStoreMeasurements().length === 0;
+      syncAllWithSupabase(localEmpty).catch(() => {});
     }
   };
   window.addEventListener("tg:sync-ready", triggerSync);
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(triggerSync, { timeout: 3000 });
-  } else {
-    setTimeout(triggerSync, 1000);
-  }
+  triggerSync();
 }
 
 function updateViewerIdentity() {

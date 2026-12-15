@@ -175,15 +175,18 @@ async function handleLogin(e) {
       successBox.innerHTML = "";
     }
 
-    // Pemicu sinkronisasi data pengguna di background
+    // Sinkronkan seluruh data pengguna, kolam, dan pengukuran dari Supabase sebelum berpindah halaman
     if (typeof syncAllWithSupabase === "function") {
-      syncAllWithSupabase().catch(() => {});
+      try {
+        await Promise.race([
+          syncAllWithSupabase(true).catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 4500))
+        ]);
+      } catch (eSync) {}
     }
 
     // Alihkan langsung ke halaman yang sesuai
-    setTimeout(() => {
-      window.location.href = isAdmin ? "admin.html" : "dashboard.html";
-    }, 200);
+    window.location.href = isAdmin ? "admin.html" : "dashboard.html";
 
   } else {
     btnSubmit.disabled = false;

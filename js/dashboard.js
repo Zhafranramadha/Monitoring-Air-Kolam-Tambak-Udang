@@ -20,18 +20,15 @@ function initDashboard() {
     loadDashboardView();
   });
 
-  // Sinkronisasi cloud di latar belakang tanpa menunda rendering awal
+  // Sinkronkan langsung dengan cloud Supabase tanpa menunggu jeda agar data lintas perangkat segera tampil
   const triggerSync = () => {
     if (typeof syncAllWithSupabase === "function") {
-      syncAllWithSupabase().catch(() => {});
+      const localEmpty = getStorePonds().length === 0 || getStoreMeasurements().length === 0;
+      syncAllWithSupabase(localEmpty).catch(() => {});
     }
   };
   window.addEventListener("tg:sync-ready", triggerSync);
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(triggerSync, { timeout: 3000 });
-  } else {
-    setTimeout(triggerSync, 1000);
-  }
+  triggerSync();
 }
 
 function loadDashboardView() {
@@ -355,6 +352,14 @@ async function handlePondFormSubmit(e) {
   }
 
   if (res.success) {
+    if (res.syncPromise) {
+      try {
+        await Promise.race([
+          res.syncPromise.catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 4000))
+        ]);
+      } catch (eSync) {}
+    }
     closeAddPondModal();
     loadDashboardView();
   } else {

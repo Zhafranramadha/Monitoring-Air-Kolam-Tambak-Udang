@@ -10,6 +10,10 @@ function initHasilPage() {
   }
   initNavbar("input");
   loadResultView();
+
+  if (typeof syncAllWithSupabase === "function") {
+    syncAllWithSupabase(false).catch(() => {});
+  }
 }
 
 async function loadResultView() {

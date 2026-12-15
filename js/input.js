@@ -13,6 +13,17 @@ function initInputPage() {
   }
   initNavbar("input");
   setupForm();
+
+  window.addEventListener("tg:data-synced", () => {
+    const pondInput = document.getElementById("input-pond");
+    const currentPondId = pondInput ? pondInput.value : "";
+    setupForm(currentPondId);
+  });
+
+  if (typeof syncAllWithSupabase === "function") {
+    const localEmpty = getStorePonds().length === 0;
+    syncAllWithSupabase(localEmpty).catch(() => {});
+  }
 }
 
 function setupForm(autoSelectPondId) {
@@ -573,6 +584,14 @@ async function handlePondFormSubmit(e) {
   }
 
   if (res.success) {
+    if (res.syncPromise) {
+      try {
+        await Promise.race([
+          res.syncPromise.catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 4000))
+        ]);
+      } catch (eSync) {}
+    }
     closeAddPondModal();
     // Refresh pilihan dropdown dan otomatis pilih kolam baru/yang diedit
     setupForm(res.pond.id);

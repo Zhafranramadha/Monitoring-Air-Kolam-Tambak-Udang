@@ -245,7 +245,7 @@ async function syncPondToSupabase(pond, targetUsername = null) {
     let pondTable = "kolam";
     let resExisting = await sb.from(pondTable)
       .select("id, name, code, shrimp_age_days")
-      .eq("username", clean)
+      .ilike("username", clean)
       .ilike("name", pondName)
       .limit(1);
 
@@ -253,7 +253,7 @@ async function syncPondToSupabase(pond, targetUsername = null) {
       pondTable = "kolam";
       resExisting = await sb.from(pondTable)
         .select("id, name, code, shrimp_age_days")
-        .eq("username", clean)
+        .ilike("username", clean)
         .ilike("name", pondName)
         .limit(1);
     }
@@ -400,7 +400,7 @@ if (typeof window !== "undefined") {
   window.activeMeasurementSyncMap = activeMeasurementSyncMap;
 }
 
-async function syncMeasurementToSupabase(measurement, targetUsername = null) {
+async function syncMeasurementToSupabase(measurement, targetUsername = null, isUpdate = false) {
   const sb = getSbClient();
   if (!sb || !measurement) return { success: false, error: "Data pengukuran kosong" };
   const active = getCurrentUser();
@@ -454,19 +454,19 @@ async function syncMeasurementToSupabase(measurement, targetUsername = null) {
       let measTable = "pengukuran";
       let resExisting = await sb.from(measTable)
         .select("id, pond_id, pond_name, measurement_date, measurement_time, ph_val, do_val, temp_val")
-        .eq("username", clean)
+        .ilike("username", clean)
         .eq("measurement_date", dateStr);
 
       if (resExisting && resExisting.error && (String(resExisting.error.message).includes("does not exist") || resExisting.error.code === "42P01" || resExisting.error.code === "PGRST200" || resExisting.error.code === "PGRST205")) {
         measTable = "pengukuran";
         resExisting = await sb.from(measTable)
           .select("id, pond_id, pond_name, measurement_date, measurement_time, ph_val, do_val, temp_val")
-          .eq("username", clean)
+          .ilike("username", clean)
           .eq("measurement_date", dateStr);
       }
       const existingRows = resExisting ? resExisting.data : null;
 
-      if (Array.isArray(existingRows) && existingRows.length > 0) {
+      if (!isUpdate && Array.isArray(existingRows) && existingRows.length > 0) {
         const exactMatchRow = existingRows.find(r => {
           const matchPond = (activePondId && String(r.pond_id) === activePondId) ||
                             (activePondName && String(r.pond_name || "").trim().toLowerCase() === activePondName.toLowerCase());
@@ -507,7 +507,7 @@ async function syncMeasurementToSupabase(measurement, targetUsername = null) {
         }
       }
 
-      // 2. INSERT HANYA JIKA BELUM ADA DI DATABASE
+      // 2. UPDATE JIKA PENGUKURAN SUDAH ADA DI SUPABASE, ATAU INSERT JIKA BARU
       const parsedPondId = parseInt(activePondId, 10);
       const safePondId = (!isNaN(parsedPondId) && parsedPondId > 0) ? parsedPondId : (activePondId || null);
 
@@ -527,7 +527,20 @@ async function syncMeasurementToSupabase(measurement, targetUsername = null) {
         notes: measurement.notes || "",
         operator_name: (typeof cleanUserName === "function" ? cleanUserName(measurement.operator_name || (active ? active.name : "Teknisi")) : (measurement.operator_name || (active ? active.name : "Teknisi")))
       };
-      let { data, error } = await sb.from(measTable).insert(measPayload).select();
+      let data = null;
+      let error = null;
+      const numericMeasId = Number(measurement.id);
+      if (isUpdate && !isNaN(numericMeasId) && numericMeasId > 0 && numericMeasId < 1000000000) {
+        const updRes = await sb.from(measTable).update(measPayload).eq("id", numericMeasId);
+        if (!updRes.error && Array.isArray(updRes.data) && updRes.data.length > 0) {
+          data = updRes.data;
+          error = null;
+          return { success: true, id: numericMeasId, updated: true };
+        }
+      }
+      const insRes = await sb.from(measTable).insert(measPayload).select();
+      data = insRes.data;
+      error = insRes.error;
       if (error && (String(error.message).includes("does not exist") || error.code === "42P01" || error.code === "PGRST200" || error.code === "PGRST205")) {
         const fb = await sb.from("pengukuran").insert(measPayload).select();
         data = fb.data;
@@ -679,7 +692,7 @@ async function deleteMeasurementFromSupabase(itemOrId, targetUsername = null) {
 
 var isSyncingAllWithSupabase = false;
 var lastSupabaseSyncTimestamp = 0;
-var MIN_SYNC_INTERVAL_MS = 25000; // Minimal jeda 25 detik antar sinkronisasi otomatis untuk menghemat kuota Supabase
+var MIN_SYNC_INTERVAL_MS = 5000; // Jeda minimal 5 detik antar sinkronisasi otomatis lintas perangkat
 
 // 8. Tarik Data Terbaru dari Cloud ke Penyimpanan Lokal (Background Sync dengan Throttle)
 async function syncAllWithSupabase(force = false) {
@@ -692,7 +705,6 @@ async function syncAllWithSupabase(force = false) {
   if (!sb) return;
 
   isSyncingAllWithSupabase = true;
-  lastSupabaseSyncTimestamp = now;
   try {
     let hasChanges = false;
 
@@ -811,11 +823,11 @@ async function syncAllWithSupabase(force = false) {
       for (const fu of farmUsers) {
         let rPonds = null;
         let pErr = null;
-        const resKolam = await sb.from("kolam").select("*").eq("username", fu).order("id", { ascending: true });
+        const resKolam = await sb.from("kolam").select("*").ilike("username", fu).order("id", { ascending: true });
         if (!resKolam.error && Array.isArray(resKolam.data)) {
           rPonds = resKolam.data;
         } else {
-          const resPonds = await sb.from("ponds").select("*").eq("username", fu).order("id", { ascending: true });
+          const resPonds = await sb.from("ponds").select("*").ilike("username", fu).order("id", { ascending: true });
           rPonds = resPonds.data;
           pErr = resPonds.error;
         }
@@ -858,6 +870,7 @@ async function syncAllWithSupabase(force = false) {
         }
 
         // 3. Masukkan kolam dari cloud yang valid ke lokal (HANYA JIKA TIDAK DIHAPUS)
+        let pondsChanged = false;
         for (const rp of validRemotePonds) {
           if (isPondDeleted(rp.id, rp.name, cleanUser)) continue;
           const exists = localPonds.some(lp => lp.name.trim().toLowerCase() === rp.name.trim().toLowerCase() || String(lp.id) === String(rp.id));
@@ -866,18 +879,12 @@ async function syncAllWithSupabase(force = false) {
               id: rp.id,
               code: rp.code || `KOLAM-${localPonds.length + 1}`,
               name: rp.name,
+              area_m2: rp.area_m2 !== undefined ? rp.area_m2 : 0,
               shrimp_age_days: rp.shrimp_age_days || 1,
               created_at: rp.created_at
             });
+            pondsChanged = true;
             hasChanges = true;
-          }
-        }
-        if (hasChanges) {
-          saveStorePonds(localPonds, cleanUser);
-          for (const fu of farmUsers) {
-            if (fu !== cleanUser) {
-              saveStorePonds(localPonds, fu);
-            }
           }
         }
 
@@ -887,9 +894,19 @@ async function syncAllWithSupabase(force = false) {
           const matchRp = validRemotePonds.find(rp => rp.name.trim().toLowerCase() === lp.name.trim().toLowerCase() || String(rp.id) === String(lp.id));
           if (!matchRp) {
             await syncPondToSupabase(lp, cleanUser);
+            pondsChanged = true;
           } else if (lp.id !== matchRp.id) {
             lp.id = matchRp.id;
+            pondsChanged = true;
             hasChanges = true;
+          }
+        }
+        if (pondsChanged || hasChanges) {
+          saveStorePonds(localPonds, cleanUser);
+          for (const fu of farmUsers) {
+            if (fu !== cleanUser) {
+              saveStorePonds(localPonds, fu);
+            }
           }
         }
       }
@@ -899,11 +916,11 @@ async function syncAllWithSupabase(force = false) {
       for (const fu of farmUsers) {
         let rMeas = null;
         let mErr = null;
-        const resPengukuran = await sb.from("pengukuran").select("*").eq("username", fu).order("id", { ascending: true });
+        const resPengukuran = await sb.from("pengukuran").select("*").ilike("username", fu).order("id", { ascending: true });
         if (!resPengukuran.error && Array.isArray(resPengukuran.data)) {
           rMeas = resPengukuran.data;
         } else {
-          const resMeas = await sb.from("measurements").select("*").eq("username", fu).order("id", { ascending: true });
+          const resMeas = await sb.from("measurements").select("*").ilike("username", fu).order("id", { ascending: true });
           rMeas = resMeas.data;
           mErr = resMeas.error;
         }
@@ -1151,13 +1168,28 @@ async function syncAllWithSupabase(force = false) {
       }
     }
 
+    lastSupabaseSyncTimestamp = Date.now();
     if (hasChanges && typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("tg:data-synced"));
     }
   } catch (err) {
+    lastSupabaseSyncTimestamp = 0;
     console.warn("Supabase background sync skipped (offline/unreachable):", err);
   } finally {
     isSyncingAllWithSupabase = false;
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => {
+    syncAllWithSupabase(true).catch(() => {});
+  });
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        syncAllWithSupabase(false).catch(() => {});
+      }
+    });
   }
 }
 
