@@ -1,0 +1,6 @@
+# macOS & Editor
+.DS_Store
+.vscode/
+
+# Vercel local CLI state
+.vercel/

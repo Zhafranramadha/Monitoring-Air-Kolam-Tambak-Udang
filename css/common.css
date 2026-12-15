@@ -1,0 +1,1263 @@
+/* ============================================================
+   TAMBAKGUARD - COMMON CSS
+   Variabel Warna, Tipografi, Topbar Navigasi, & Komponen Dasar
+   ============================================================ */
+
+/* Konfigurasi font-display swap eksplisit agar teks segera dirender oleh font sistem */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: local('Plus Jakarta Sans'), local('PlusJakartaSans');
+}
+
+:root {
+  --primary-navy: #0c48a1;
+  --primary-blue: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent-cyan: #06b6d4;
+
+  /* Status Colors (3 Kategori PRD) */
+  --status-safe: #059669;
+  --status-safe-bg: #ecfdf5;
+  --status-safe-border: #a7f3d0;
+
+  --status-warn: #d97706;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fde68a;
+
+  --status-danger: #d51919;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  /* Neutrals */
+  --bg-app: #ffffff;
+  --card-bg: #ffffff;
+  --text-dark: #0f172a;
+  --text-muted: #64748b;
+  --border-light: #cbd5e1;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   TOPBAR NAVBAR UMUM
+   ============================================================ */
+.topbar {
+  background: var(--primary-navy);
+  color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.topbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  display: block;
+  line-height: 1.2;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  background: rgba(255,255,255,0.06);
+  padding: 4px;
+  border-radius: var(--radius-md);
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.nav-btn:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.1);
+}
+
+.nav-btn.active {
+  background: var(--primary-blue);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-meta {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.user-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: inline-block;
+  color: #ffffff;
+  line-height: 1.25;
+  text-align: left;
+  text-transform: capitalize;
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+}
+
+.badge-role {
+  font-size: 0.70rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.btn-logout {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Tombol Profil Pengguna di Topbar */
+.btn-profile-trigger {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f1f5f9;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-profile-trigger:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.user-meta {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.user-meta:hover .user-name {
+  color: #38bdf8;
+}
+
+/* Modal Profil Pengguna & Ganti Kata Sandi (Simpel & Elegan) */
+.modal-card-profile {
+  max-width: 440px !important;
+}
+
+.profile-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.profile-avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-hero-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-hero-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.profile-hero-username {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Accordion Ganti Kata Sandi */
+.profile-pwd-accordion {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+.profile-pwd-accordion[open] {
+  border-color: #cbd5e1;
+}
+
+.profile-pwd-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  cursor: pointer;
+  background: #f8fafc;
+  user-select: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+  transition: background-color 0.15s ease;
+}
+
+.profile-pwd-summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-pwd-summary:hover {
+  background: #f1f5f9;
+}
+
+.pwd-chevron {
+  transition: transform 0.2s ease;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.profile-pwd-accordion[open] .pwd-chevron {
+  transform: rotate(180deg);
+}
+
+.profile-pwd-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.profile-header-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-account-summary {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+}
+
+.profile-summary-label {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.profile-summary-val {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.profile-summary-code {
+  background: #e2e8f0;
+  color: #0369a1;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.profile-alert.alert-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.profile-alert.alert-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.btn-toggle-pwd {
+  opacity: 0.6;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.btn-toggle-pwd:hover {
+  opacity: 1;
+  color: #0284c7;
+}
+
+/* ============================================================
+   MAIN WRAPPER & DISCLOSURE CARDS
+   ============================================================ */
+.main-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+  flex: 1;
+}
+
+/* Catatan Penegasan PRD (Bukan Diagnosa Klinis) */
+.scope-disclaimer-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.disclaimer-icon {
+  font-size: 1.4rem;
+}
+
+.disclaimer-text strong {
+  color: #166534;
+  font-size: 0.85rem;
+  display: block;
+}
+
+.disclaimer-text p {
+  color: #15803d;
+  font-size: 0.8rem;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   USER GREETING & OPERATOR IDENTITY STRIP
+   ============================================================ */
+.user-avatar-small {
+  display: none !important;
+}
+
+.topbar .badge-role.role-teknisi,
+.user-meta .badge-role.role-teknisi,
+.badge-role.role-teknisi {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #e0f2fe !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+}
+
+.topbar .badge-role.role-pemilik,
+.user-meta .badge-role.role-pemilik,
+.badge-role.role-pemilik {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #d1fae5 !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+}
+
+.topbar .badge-role.role-admin,
+.user-meta .badge-role.role-admin,
+.badge-role.role-admin {
+  background: rgba(168, 85, 247, 0.2) !important;
+  color: #f3e8ff !important;
+  border: 1px solid rgba(192, 132, 252, 0.4) !important;
+}
+
+/* Greeting Hero Card on Dashboard */
+.user-greeting-banner {
+  background: linear-gradient(135deg, #0a192f, #1e293b);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.greeting-avatar-large {
+  display: none !important;
+}
+
+.greeting-text-wrap {
+  flex: 1;
+}
+
+.greeting-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.greeting-role-badge.badge-teknisi {
+  background: rgba(6, 182, 212, 0.25);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.greeting-role-badge.badge-pemilik {
+  background: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.greeting-user-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+
+.greeting-user-title span {
+  color: #38bdf8;
+}
+
+.greeting-desc {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+/* Active Operator Banner in Sub-pages */
+.active-operator-strip {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.operator-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.operator-avatar {
+  display: none !important;
+}
+
+.operator-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: block;
+}
+
+.operator-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--primary-navy);
+}
+
+.operator-role-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.operator-role-tag.tag-teknisi {
+  background: rgba(6, 182, 212, 0.15);
+  color: #0284c7;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.operator-role-tag.tag-pemilik {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.operator-role-tag.tag-admin {
+  background: rgba(139, 92, 246, 0.15);
+  color: #7c3aed;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+/* ============================================================
+   MODAL DIALOG (TAMBAH PETAK KOLAM MANUAL)
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modal-backdrop.hidden {
+  display: none !important;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.25);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  animation: slideUp 0.2s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-card.modal-card-lg,
+.modal-card-lg {
+  max-width: 1140px !important;
+  width: 95vw !important;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(15px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 16px 22px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--primary-navy);
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.modal-close-btn {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.modal-close-btn svg {
+  display: block;
+  pointer-events: none;
+  margin: auto;
+}
+
+.modal-close-btn:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #ef4444;
+}
+
+.modal-body {
+  padding: 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+}
+
+.modal-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-grid-3 {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 10px;
+}
+
+.modal-card input,
+.modal-card select,
+.modal-card textarea {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal-card input:focus,
+.modal-card select:focus,
+.modal-card textarea:focus {
+  border-color: var(--primary-blue) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+}
+
+.modal-footer {
+  padding: 16px 22px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   TOMBOL & AKSI STANDAR SISTEM (GLOBAL BUTTONS DESIGN SYSTEM)
+   Font 'Plus Jakarta Sans', Radius 8px, Shadow & Hover Selaras
+   ============================================================ */
+.btn-action-primary {
+  background: var(--primary-blue);
+  color: #ffffff;
+  border: none;
+  outline: none;
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border-radius: var(--radius-sm); /* 8px */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  line-height: 1.3;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn-action-primary:hover {
+  background: #0369a1;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.38);
+}
+
+.btn-action-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.2);
+}
+
+/* Variant Biru (Simpan Perubahan / Simpan Kolam) */
+.btn-action-blue,
+.btn-action-primary.btn-action-blue,
+.btn-confirm {
+  background: var(--primary-blue) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28) !important;
+  border: none !important;
+  outline: none !important;
+  padding: 10px 18px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  border-radius: var(--radius-sm) !important; /* 8px */
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  text-decoration: none !important;
+  line-height: 1.3 !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+}
+
+.btn-action-blue:hover,
+.btn-action-primary.btn-action-blue:hover,
+.btn-confirm:hover {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Variant Hijau (Tambah Pengukuran / SOP Eksekusi Selesai) */
+.btn-action-green,
+.btn-action-primary.btn-action-green {
+  background: var(--status-safe) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28) !important;
+}
+
+.btn-action-green:hover,
+.btn-action-primary.btn-action-green:hover {
+  background: #047857 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.38) !important;
+}
+
+/* Variant Merah (Hapus Akun / Tindakan Kritis Administrator) */
+.btn-action-danger,
+.btn-action-primary.btn-action-danger,
+.btn-danger {
+  background: var(--status-danger) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(213, 25, 25, 0.28) !important;
+  border: none !important;
+  outline: none !important;
+  padding: 10px 18px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  border-radius: var(--radius-sm) !important; /* 8px */
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  text-decoration: none !important;
+  line-height: 1.3 !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+}
+
+.btn-action-danger:hover,
+.btn-action-primary.btn-action-danger:hover,
+.btn-danger:hover {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(213, 25, 25, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Secondary Button (Batal / Tutup Modal) */
+.btn-secondary,
+.btn-cancel {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  outline: none !important;
+  padding: 9.5px 18px !important;
+  border-radius: var(--radius-sm) !important; /* 8px */
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  text-decoration: none !important;
+  line-height: 1.3 !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+}
+
+.btn-secondary:hover,
+.btn-cancel:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #1e293b !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn-secondary:active,
+.btn-cancel:active {
+  transform: translateY(0) !important;
+}
+
+/* Outline Button */
+.btn-outline {
+  background: #ffffff;
+  color: var(--primary-navy);
+  border: 1.5px solid #cbd5e1;
+  padding: 9.5px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border-radius: var(--radius-sm); /* 8px */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.btn-outline:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+  transform: translateY(-1px);
+}
+
+/* Outline Blue Action Button */
+.btn-action-outline-blue {
+  background: transparent !important;
+  color: var(--primary-blue) !important;
+  border: 1.5px solid var(--primary-blue) !important;
+  padding: 8px 16px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  border-radius: var(--radius-sm) !important; /* 8px */
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  text-decoration: none !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+.btn-action-outline-blue svg {
+  stroke: var(--primary-blue) !important;
+  transition: stroke 0.2s ease !important;
+}
+
+.btn-action-outline-blue:hover {
+  background: var(--primary-light) !important;
+  border-color: var(--primary-navy) !important;
+  color: var(--primary-navy) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18) !important;
+}
+
+.btn-action-outline-blue:hover svg {
+  stroke: var(--primary-navy) !important;
+}
+
+.btn-action-outline-blue:active {
+  background: rgba(2, 132, 199, 0.15) !important;
+  transform: translateY(0) !important;
+}
+
+/* Empty State Card */
+.empty-state-card {
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius-lg);
+  padding: 48px 24px;
+  text-align: center;
+  grid-column: 1 / -1;
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-state-card h3 {
+  font-size: 1.25rem;
+  color: var(--primary-navy);
+  margin-bottom: 8px;
+  font-weight: 800;
+}
+
+.empty-state-card p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  max-width: 480px;
+  margin: 0 auto 20px;
+  line-height: 1.5;
+}
+
+.btn-delete-pond {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.btn-delete-pond:hover {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.btn-edit-pond {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0284c7;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.btn-edit-pond:hover {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+/* Badges Musim */
+.badge-season {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.season-kemarau {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.season-penghujan {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+/* Tombol Aksi Tabel Pengukuran (Edit & Hapus) */
+.btn-table-edit {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-table-edit:hover {
+  background: #dcfce7;
+  border-color: #16a34a;
+  transform: translateY(-1px);
+}
+
+.btn-table-delete {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-table-delete:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+  transform: translateY(-1px);
+}
+
+.btn-table-sop {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0284c7;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-table-sop:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   TOOLTIP VALIDASI FORM KUSTOM (1 TEMA DENGAN WEBSITE)
+   ============================================================ */
+.custom-validation-tooltip {
+  position: absolute;
+  z-index: 9999;
+  background: #ffffff;
+  border: 1.5px solid var(--primary-blue);
+  border-radius: 8px;
+  padding: 8px 14px;
+  box-shadow: 0 4px 18px rgba(12, 72, 161, 0.16), 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+  pointer-events: auto;
+  animation: validationTooltipFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.custom-validation-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: var(--tooltip-arrow-left, 20px);
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-top: 1.5px solid var(--primary-blue);
+  border-left: 1.5px solid var(--primary-blue);
+  transform: rotate(45deg);
+}
+
+.custom-validation-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--primary-blue);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.custom-validation-text {
+  line-height: 1.35;
+}
+
+.input-invalid-theme {
+  border-color: var(--primary-blue) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22) !important;
+}
+
+@keyframes validationTooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

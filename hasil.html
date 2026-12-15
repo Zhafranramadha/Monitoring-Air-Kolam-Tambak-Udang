@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c48a1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Hasil Evaluasi & Rekomendasi - TambakGuard</title>
+  <meta name="description" content="Hasil evaluasi kondisi kualitas air tambak udang, peringatan dini, dan rekomendasi SOP tindakan.">
+ 
+  <link rel="stylesheet" href="css/common.css?v=63">
+  <link rel="stylesheet" href="css/hasil.css?v=63">
+  <link rel="stylesheet" href="css/responsive.css?v=63">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
+</head>
+<body>
+
+  <!-- TOPBAR NAVBAR -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="brand">
+        <h1 class="brand-title">TambakGuard</h1>
+      </div>
+
+      <nav class="nav-links">
+        <a href="dashboard.html" class="nav-btn" data-page="dashboard">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard
+        </a>
+        <a href="riwayat.html" class="nav-btn" data-page="riwayat">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Riwayat & Grafik
+        </a>
+      </nav>
+
+      <div class="user-profile">
+        <div class="user-meta" id="nav-user-meta" title="Klik untuk melihat profil & ganti kata sandi">
+          <span id="user-name" class="user-name">Memuat...</span>
+          <span id="user-role-badge" class="badge-role">Operator</span>
+        </div>
+        <button type="button" id="btn-user-profile" class="btn-profile-trigger" title="Profil Pengguna & Ganti Kata Sandi">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profil</span>
+        </button>
+        <button id="btn-logout" class="btn-logout" title="Keluar">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN HASIL EVALUASI -->
+  <main class="main-wrapper">
+    <div class="result-wrapper">
+      <div class="result-header-nav">
+        <a href="dashboard.html" class="btn-back-link">
+          ← Kembali ke Dashboard
+        </a>
+        <a href="input.html" class="btn-outline">
+          + Catat Kolam Lain
+        </a>
+      </div>
+
+      <!-- KARTU STATUS UTAMA -->
+      <div id="result-status-banner" class="status-banner banner-safe">
+        <div class="banner-top">
+          <div class="status-meta-left">
+            <span class="banner-badge-pond" id="result-pond-name">Kolam A1</span>
+            <span class="banner-badge-doc" id="result-doc-badge">Hari ke-1 (DOC)</span>
+          </div>
+          <div class="status-meta-right">
+            <span class="banner-badge-time" id="result-time-info">16 Sep 2026 • Sesi Pagi</span>
+            <span class="badge-season season-penghujan" id="result-season-badge">Musim Penghujan</span>
+          </div>
+        </div>
+        <div class="banner-main-status">
+          <div class="status-title-row">
+            <span class="status-dot-indicator"></span>
+            <h2 id="result-status-title">Status Tambak: Aman</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 METRIC PARAMETERS -->
+      <div class="result-metrics-grid">
+        <div class="metric-card" id="card-metric-do">
+          <span class="metric-label">Oksigen Terlarut (DO)</span>
+          <div class="metric-val-row">
+            <span class="metric-val" id="result-val-do">5.6</span>
+            <span class="metric-unit">mg/L</span>
+          </div>
+          <span class="metric-status-tag tag-safe" id="result-tag-do">Optimal</span>
+        </div>
+
+        <div class="metric-card" id="card-metric-ph">
+          <span class="metric-label">pH</span>
+          <div class="metric-val-row">
+            <span class="metric-val" id="result-val-ph">7.8</span>
+            <span class="metric-unit">pH</span>
+          </div>
+          <span class="metric-status-tag tag-safe" id="result-tag-ph">Optimal</span>
+        </div>
+
+        <div class="metric-card" id="card-metric-temp">
+          <span class="metric-label">Suhu Air</span>
+          <div class="metric-val-row">
+            <span class="metric-val" id="result-val-temp">29.2</span>
+            <span class="metric-unit">°C</span>
+          </div>
+          <span class="metric-status-tag tag-safe" id="result-tag-temp">Optimal</span>
+        </div>
+      </div>
+
+      <!-- PERINGATAN DINI LINGKUNGAN -->
+      <div class="early-warning-box">
+        <div class="box-title">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Peringatan Dini Status Lingkungan Air
+        </div>
+        <p id="result-warning-text" class="box-body">Memuat peringatan dini...</p>
+      </div>
+
+      <!-- REKOMENDASI TINDAKAN OPERASIONAL -->
+      <div class="operational-actions-container">
+        <div class="actions-header">
+          <h3>Rekomendasi Tindakan Operasional</h3>
+          <span class="sub-header-text">Instruksi taktis penanganan air kolam untuk mencegah udang stres & infeksi patogen</span>
+        </div>
+
+        <div class="action-items-list">
+          <!-- 1. KINCIR -->
+          <div class="action-card action-kincir">
+            <div class="action-card-header">
+              <span class="action-badge">1. Manajemen Aerasi & Kincir Air</span>
+            </div>
+            <p id="result-action-aeration" class="action-card-text">Nyalakan kincir air reguler.</p>
+          </div>
+
+          <!-- 2. PAKAN -->
+          <div class="action-card action-feeding">
+            <div class="action-card-header">
+              <span class="action-badge">2. Manajemen Pemberian Pakan</span>
+            </div>
+            <p id="result-action-feeding" class="action-card-text">Lanjutkan porsi pakan normal.</p>
+          </div>
+
+          <!-- 3. PERLAKUAN AIR -->
+          <div class="action-card action-water">
+            <div class="action-card-header">
+              <span class="action-badge">3. Perlakuan Air & Kimiawi (Kapur/Probiotik)</span>
+            </div>
+            <p id="result-action-treatment" class="action-card-text">Lakukan monitoring berkala.</p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="result-footer-buttons">
+        <a href="dashboard.html" class="btn-action-primary btn-action-blue">Selesai & Ke Dashboard</a>
+        <a href="riwayat.html" class="btn-outline">Lihat Riwayat & Grafik</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL PROFIL PENGGUNA & GANTI KATA SANDI -->
+    <div id="modal-user-profile" class="modal-backdrop hidden" onclick="handleUserProfileBackdropClick(event)">
+    <div class="modal-card modal-card-profile" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.12rem; font-weight: 800;">Profil Pengguna</h3>
+        <button type="button" class="modal-close-btn" onclick="closeUserProfileModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <form id="form-user-profile" onsubmit="handleSaveUserProfile(event)" style="display: flex; flex-direction: column; margin: 0;">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          
+          <!-- Kartu Identitas Akun Ringkas & Simpel -->
+          <div class="profile-hero-card">
+            <div class="profile-avatar-circle">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <div class="profile-hero-details">
+              <h4 id="modal-profile-name" class="profile-hero-name">-</h4>
+              <div class="profile-hero-badges">
+                <span id="modal-profile-username" class="profile-hero-username">@-</span>
+                <span id="modal-profile-role" class="badge-role">Operator</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert message box inside modal -->
+          <div id="profile-alert-msg" class="profile-alert hidden"></div>
+
+          <!-- Edit Nama Lengkap -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="profile-input-name" style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 6px;">
+              Nama Lengkap
+            </label>
+            <input type="text" id="profile-input-name" class="form-input" placeholder="Masukkan nama Anda" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+          </div>
+
+          <!-- Accordion Ganti Kata Sandi (Opsional) -->
+          <details class="profile-pwd-accordion" id="profile-pwd-details">
+            <summary class="profile-pwd-summary">
+              <span>Ganti Kata Sandi (Opsional)</span>
+              <svg class="pwd-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="profile-pwd-body">
+              <!-- Kata Sandi Lama -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-old-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Kata Sandi Saat Ini
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-old-password" class="form-input" placeholder="Masukkan kata sandi saat ini" autocomplete="current-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-old-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kata Sandi Baru -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-new-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Kata Sandi Baru
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-new-password" class="form-input" placeholder="Minimal 5 karakter" autocomplete="new-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-new-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Konfirmasi Kata Sandi Baru -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-confirm-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Ulangi Kata Sandi Baru
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-confirm-password" class="form-input" placeholder="Ketik ulang kata sandi baru" autocomplete="new-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-confirm-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeUserProfileModal()">Batal</button>
+          <button type="submit" id="btn-save-profile" class="btn-action-primary btn-action-blue">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Database Client (Lokal & Andal) -->
+  <script src="js/supabase.min.js" defer></script>
+  <script src="js/supabase-config.js?v=63" defer></script>
+
+  <!-- JAVASCRIPT TERPISAH -->
+  <script src="js/water-rules.js?v=63" defer></script>
+  <script src="js/supabase-sync.js?v=63" defer></script>
+  <script src="js/store.js?v=63" defer></script>
+  <script src="js/profile-modal.js?v=63" defer></script>
+  <script src="js/hasil.js?v=63" defer></script>
+</body>
+</html>

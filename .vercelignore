@@ -1,0 +1,5 @@
+# OS, Editor & Documentation (tidak perlu di-hosting publik)
+.DS_Store
+.vscode/
+.git/
+prd.md

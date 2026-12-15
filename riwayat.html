@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c48a1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Riwayat & Grafik - TambakGuard</title>
+  <meta name="description" content="Riwayat log pengukuran parameter kualitas air tambak udang dan visualisasi grafik tren harian.">
+  <!-- CSS Terpisah & Optimasi Pemuatan Cepat -->
+  <link rel="stylesheet" href="css/common.css?v=63">
+  <link rel="stylesheet" href="css/riwayat.css?v=63">
+  <link rel="stylesheet" href="css/responsive.css?v=63">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
+</head>
+<body>
+
+  <!-- TOPBAR NAVBAR -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="brand">
+        <h1 class="brand-title">TambakGuard</h1>
+      </div>
+
+      <nav class="nav-links">
+        <a href="dashboard.html" class="nav-btn" data-page="dashboard">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard
+        </a>
+        <a href="riwayat.html" class="nav-btn active" data-page="riwayat">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Riwayat & Grafik
+        </a>
+      </nav>
+
+      <div class="user-profile">
+        <div class="user-meta" id="nav-user-meta" title="Klik untuk melihat profil & ganti kata sandi">
+          <span id="user-name" class="user-name">Memuat...</span>
+          <span id="user-role-badge" class="badge-role">Operator</span>
+        </div>
+        <button type="button" id="btn-user-profile" class="btn-profile-trigger" title="Profil Pengguna & Ganti Kata Sandi">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profil</span>
+        </button>
+        <button id="btn-logout" class="btn-logout" title="Keluar">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN RIWAYAT & GRAFIK -->
+  <main class="main-wrapper">
+    <div class="section-header-bar">
+      <div>
+        <h2>Riwayat & Grafik Tren Parameter</h2>
+        <p class="subtitle">Pantau dinamika fluktuasi harian DO, pH, dan Suhu tiap petak tambak.</p>
+      </div>
+      <div class="history-filter-wrap" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <select id="filter-pond-select" class="select-filter" aria-label="Filter Petak Kolam">
+          <option value="">Semua Petak Kolam</option>
+        </select>
+        <button type="button" class="btn-action-outline-blue" onclick="openExportModal()" title="Buka menu unduh laporan PDF atau Excel">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+          Unduh Laporan
+        </button>
+      </div>
+    </div>
+
+    <!-- GRAFIK TREN CANVAS & KONTROL INTERAKTIF -->
+    <div class="chart-container-card">
+      <!-- TOOLBAR KONTROL: PARAMETER & RENTANG WAKTU -->
+      <div class="chart-toolbar">
+        <div class="param-selector-group">
+          <button type="button" class="param-btn active" data-param="do" onclick="switchChartParam('do')">
+            <span class="param-btn-name">Oksigen Terlarut (DO)</span>
+          </button>
+          <button type="button" class="param-btn" data-param="ph" onclick="switchChartParam('ph')">
+            <span class="param-btn-name">pH Air</span>
+          </button>
+          <button type="button" class="param-btn" data-param="temp" onclick="switchChartParam('temp')">
+            <span class="param-btn-name">Suhu Air</span>
+          </button>
+        </div>
+
+        <div class="time-range-group">
+          <span class="time-range-label">Rentang Waktu:</span>
+          <div class="time-range-pills">
+            <button type="button" class="time-pill-btn" data-range="7" onclick="switchTimeRange('7')">7 Hari</button>
+            <button type="button" class="time-pill-btn" data-range="14" onclick="switchTimeRange('14')">14 Hari</button>
+            <button type="button" class="time-pill-btn" data-range="30" onclick="switchTimeRange('30')">30 Hari</button>
+            <button type="button" class="time-pill-btn active" data-range="all" onclick="switchTimeRange('all')">Semua</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEADER GRAFIK & STATISTIK RINGKAS -->
+      <div class="chart-header-block">
+        <div class="chart-title-area">
+          <h3 id="chart-main-title">Grafik Tren Fluktuasi Oksigen Terlarut (DO)</h3>
+          <p id="chart-sub-title" class="chart-subtitle">Memuat data fluktuasi...</p>
+        </div>
+
+        <!-- RINGKASAN STATISTIK CEPAT -->
+        <div class="chart-stats-grid">
+          <div class="chart-stat-card">
+            <span class="stat-card-label">Nilai Terkini</span>
+            <div class="stat-card-value-wrap">
+              <span id="stat-current-val" class="stat-card-val">--</span>
+              <span id="stat-trend-indicator" class="trend-badge trend-neutral">--</span>
+            </div>
+          </div>
+          <div class="chart-stat-card">
+            <span class="stat-card-label">Rata-Rata</span>
+            <span id="stat-avg-val" class="stat-card-val">--</span>
+          </div>
+          <div class="chart-stat-card">
+            <span class="stat-card-label">Tertinggi (Max)</span>
+            <span id="stat-max-val" class="stat-card-val">--</span>
+          </div>
+          <div class="chart-stat-card">
+            <span class="stat-card-label">Terendah (Min)</span>
+            <span id="stat-min-val" class="stat-card-val">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANVAS AREA & FLOATING INTERACTIVE TOOLTIP -->
+      <div class="chart-canvas-wrapper" id="chart-canvas-wrapper">
+        <canvas id="trend-canvas"></canvas>
+        <div id="chart-tooltip" class="chart-interactive-tooltip" style="display: none;"></div>
+        <div id="chart-empty-state" class="chart-empty-state" style="display: none;">
+          <h4>Belum Ada Data Pengukuran</h4>
+          <p id="chart-empty-desc">Tidak ditemukan catatan pengukuran pada rentang waktu atau kolam ini.</p>
+          <a href="dashboard.html" class="btn-action-primary btn-action-green" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; font-size: 0.88rem; text-decoration: none;">
+            Pilih Kolam di Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- LEGENDA & PANDUAN GRAFIK -->
+      <div class="chart-footer-bar">
+        <div id="chart-dynamic-legend" class="chart-legend-items">
+          <!-- Item legenda dinamis dibuat oleh JS sesuai parameter aktif -->
+        </div>
+        <div class="chart-guide-hint">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>Sorot atau sentuh titik grafik untuk melihat detail nilai & status</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL LOG PENGUKURAN -->
+    <div class="table-container-card">
+      <div class="table-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+        <div>
+          <h3>Log Data Pengukuran Kualitas Air</h3>
+          <span id="log-count-text" class="text-muted">Memuat catatan...</span>
+        </div>
+      </div>
+      <div class="mobile-table-hint">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        Geser tabel ke samping untuk melihat detail lengkap
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Waktu Ukur</th>
+              <th>Petak Kolam</th>
+              <th>Sesi</th>
+              <th>DO (mg/L)</th>
+              <th>pH</th>
+              <th>Suhu (°C)</th>
+              <th>Status</th>
+              <th>Operator</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr>
+              <td colspan="9" class="text-center">Memuat riwayat pengukuran...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL EDIT PENGUKURAN KUALITAS AIR -->
+  <div id="modal-edit-measurement" class="modal-backdrop hidden" onclick="handleEditMeasurementBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-edit-meas-title">Edit Data Pengukuran Air</h3>
+          <span id="modal-edit-meas-meta" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">--</span>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeEditMeasurementModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <form id="form-edit-measurement" onsubmit="handleEditMeasurementSubmit(event)">
+        <input type="hidden" id="edit-meas-id" value="">
+        <input type="hidden" id="edit-meas-pond-id" value="">
+        <input type="hidden" id="edit-meas-season" value="">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Baris 1: DOC -->
+          <div class="form-group">
+            <label for="edit-meas-doc" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">Umur Udang (DOC)</label>
+            <div style="position: relative; display: flex; align-items: center;">
+              <input type="number" id="edit-meas-doc" min="1" step="1" required style="width: 100%; padding: 9px 48px 9px 12px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.92rem; font-weight: 700; color: var(--primary-navy);">
+              <span style="position: absolute; right: 12px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); pointer-events: none;">hari</span>
+            </div>
+          </div>
+
+          <!-- Baris 2: Tanggal, Sesi & Jam -->
+          <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label for="edit-meas-date" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">Tanggal Ukur</label>
+              <input type="date" id="edit-meas-date" required style="width: 100%; padding: 9px 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--primary-navy);">
+            </div>
+            <div class="form-group">
+              <label for="edit-meas-session" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">Sesi</label>
+              <select id="edit-meas-session" disabled tabindex="-1" style="width: 100%; padding: 9px 8px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; background: #f8fafc; color: var(--primary-navy); cursor: not-allowed; pointer-events: none;">
+                <option value="PAGI">Pagi</option>
+                <option value="SORE">Sore</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-meas-time" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">Jam</label>
+              <input type="time" id="edit-meas-time" required style="width: 100%; padding: 9px 8px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--primary-navy);">
+            </div>
+          </div>
+
+          <!-- Baris 3: 3 Parameter Kualitas Air -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label for="edit-meas-do" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">DO (mg/L)</label>
+              <input type="number" id="edit-meas-do" step="any" min="0" required placeholder="5.2" style="width: 100%; padding: 9px 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700; color: var(--primary-navy);">
+            </div>
+            <div class="form-group">
+              <label for="edit-meas-ph" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">pH Air</label>
+              <input type="number" id="edit-meas-ph" step="any" min="0" max="14" required placeholder="7.8" style="width: 100%; padding: 9px 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700; color: var(--primary-navy);">
+            </div>
+            <div class="form-group">
+              <label for="edit-meas-temp" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; color: var(--primary-navy);">Suhu (°C)</label>
+              <input type="number" id="edit-meas-temp" step="any" min="0" required placeholder="29.5" style="width: 100%; padding: 9px 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700; color: var(--primary-navy);">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeEditMeasurementModal()">Batal</button>
+          <button type="submit" class="btn-action-primary btn-action-blue">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UNDUH / EKSPOR LAPORAN DATA (PDF & EXCEL) -->
+  <div id="modal-export-report" class="modal-backdrop hidden" onclick="handleExportBackdropClick(event)">
+    <div class="modal-card modal-card-export" style="max-width: 580px;">
+      <div class="modal-header">
+        <div>
+          <h3>Unduh Laporan Kualitas Air</h3>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Ekspor data isian tambak ke format Excel (.xls) atau PDF (.pdf)</span>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeExportModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- Pilihan 1: Petak Kolam -->
+        <div class="form-group">
+          <label for="export-pond-select" style="font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; display: block; color: var(--text-dark);">
+            1. Pilih Petak Kolam:
+          </label>
+          <select id="export-pond-select" class="select-filter" style="width: 100%; padding: 10px 12px; font-size: 0.92rem;" onchange="updateExportModalPreview()">
+            <option value="">Semua Petak Kolam (Seluruh Tambak)</option>
+          </select>
+        </div>
+
+        <!-- Pilihan 2: Rentang Waktu -->
+        <div class="form-group">
+          <label style="font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; display: block; color: var(--text-dark);">
+            2. Pilih Rentang Waktu Pencatatan:
+          </label>
+          <div class="export-range-pills" id="export-range-options">
+            <button type="button" class="export-range-btn" data-range="7" onclick="setExportTimeRange('7')">
+              7 Hari Terakhir
+            </button>
+            <button type="button" class="export-range-btn" data-range="14" onclick="setExportTimeRange('14')">
+              14 Hari Terakhir
+            </button>
+            <button type="button" class="export-range-btn" data-range="30" onclick="setExportTimeRange('30')">
+              30 Hari Terakhir
+            </button>
+            <button type="button" class="export-range-btn active" data-range="all" onclick="setExportTimeRange('all')">
+              Semua Data Riwayat
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <button type="button" class="btn-secondary" onclick="closeExportModal()">Batal</button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-action-primary btn-action-green" onclick="executeExport('excel')" id="btn-export-exec-excel">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+            Unduh Excel (.xls)
+          </button>
+          <button type="button" class="btn-action-primary btn-action-pdf btn-action-blue" onclick="executeExport('pdf')" id="btn-export-exec-pdf">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            Unduh PDF (.pdf)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL PENGGUNA & GANTI KATA SANDI -->
+    <div id="modal-user-profile" class="modal-backdrop hidden" onclick="handleUserProfileBackdropClick(event)">
+    <div class="modal-card modal-card-profile" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.12rem; font-weight: 800;">Profil Pengguna</h3>
+        <button type="button" class="modal-close-btn" onclick="closeUserProfileModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <form id="form-user-profile" onsubmit="handleSaveUserProfile(event)" style="display: flex; flex-direction: column; margin: 0;">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          
+          <!-- Kartu Identitas Akun Ringkas & Simpel -->
+          <div class="profile-hero-card">
+            <div class="profile-avatar-circle">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <div class="profile-hero-details">
+              <h4 id="modal-profile-name" class="profile-hero-name">-</h4>
+              <div class="profile-hero-badges">
+                <span id="modal-profile-username" class="profile-hero-username">@-</span>
+                <span id="modal-profile-role" class="badge-role">Operator</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert message box inside modal -->
+          <div id="profile-alert-msg" class="profile-alert hidden"></div>
+
+          <!-- Edit Nama Lengkap -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="profile-input-name" style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 6px;">
+              Nama Lengkap
+            </label>
+            <input type="text" id="profile-input-name" class="form-input" placeholder="Masukkan nama Anda" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+          </div>
+
+          <!-- Accordion Ganti Kata Sandi (Opsional) -->
+          <details class="profile-pwd-accordion" id="profile-pwd-details">
+            <summary class="profile-pwd-summary">
+              <span>Ganti Kata Sandi (Opsional)</span>
+              <svg class="pwd-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="profile-pwd-body">
+              <!-- Kata Sandi Lama -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-old-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Kata Sandi Saat Ini
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-old-password" class="form-input" placeholder="Masukkan kata sandi saat ini" autocomplete="current-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-old-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kata Sandi Baru -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-new-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Kata Sandi Baru
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-new-password" class="form-input" placeholder="Minimal 5 karakter" autocomplete="new-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-new-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Konfirmasi Kata Sandi Baru -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="profile-confirm-password" style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px;">
+                  Ulangi Kata Sandi Baru
+                </label>
+                <div class="password-input-wrap" style="position: relative;">
+                  <input type="password" id="profile-confirm-password" class="form-input" placeholder="Ketik ulang kata sandi baru" autocomplete="new-password" style="width: 100%; padding: 9px 38px 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;">
+                  <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('profile-confirm-password', this)" title="Lihat/Sembunyikan Kata Sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; padding: 4px; display: flex; align-items: center;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeUserProfileModal()">Batal</button>
+          <button type="submit" id="btn-save-profile" class="btn-action-primary btn-action-blue">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Database Client (Lokal & Andal) -->
+  <script src="js/supabase.min.js" defer></script>
+  <script src="js/supabase-config.js?v=63" defer></script>
+
+  <!-- JAVASCRIPT TERPISAH -->
+  <script src="js/water-rules.js?v=63" defer></script>
+  <script src="js/supabase-sync.js?v=63" defer></script>
+  <script src="js/store.js?v=63" defer></script>
+  <script src="js/profile-modal.js?v=63" defer></script>
+  <script src="js/riwayat.js?v=63" defer></script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  position: relative;
+}
+
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.mobile-table-hint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+  user-select: none;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+
+@media (min-width: 1400px) {
+  .modal-card.modal-card-lg,
+  .modal-card-lg {
+    max-width: 1220px !important;
+  }
+}
+@media (max-width: 768px) {
+  .topbar-container {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-title {
+    font-size: 1.18rem;
+  }
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+  .user-profile {
+    gap: 6px;
+    align-items: center;
+  }
+  .user-meta {
+    max-width: none;
+    gap: 6px;
+  }
+  .user-name {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+  .badge-role {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    margin: 0;
+  }
+  .btn-profile-trigger {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    border-radius: 8px;
+  }
+  .btn-logout {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+  }
+  .nav-links {
+    width: 100%;
+    order: 3;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    margin-top: 2px;
+  }
+  .nav-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    border-radius: 8px;
+    gap: 5px;
+  }
+  .nav-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .main-wrapper {
+    padding: 14px 12px 60px;
+  }
+
+  /* Penyesuaian Input Form Agar iOS Safari Tidak Melakukan Auto-Zoom */
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="email"],
+  select,
+  textarea {
+    font-size: 16px !important; /* Standar Apple iOS untuk mencegah zoom otomatis saat fokus */
+  }
+
+  /* Petunjuk Geser Tabel pada Layar Sentuh HP */
+  .mobile-table-hint {
+    display: inline-flex;
+  }
+}
+
+/* Smartphone Portrait Sedang (max-width: 640px) */
+@media (max-width: 640px) {
+  .modal-grid-2,
+  .modal-grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-card {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 18px 18px 12px 12px;
+  }
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-header h3 {
+    font-size: 1.05rem;
+  }
+  .modal-body {
+    padding: 16px 14px;
+  }
+  .modal-footer {
+    padding: 12px 14px;
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .modal-footer button,
+  .modal-footer .btn-action-primary,
+  .modal-footer .btn-outline {
+    width: 100% !important;
+    justify-content: center;
+    height: 40px;
+  }
+
+  /* Penyesuaian Target Sentuh Tombol di HP */
+  button,
+  .btn-action-primary,
+  .btn-outline,
+  .btn-card-action,
+  .btn-export-quick,
+  .btn-table-edit,
+  .btn-table-delete,
+  .btn-table-sop {
+    min-height: 36px;
+    touch-action: manipulation;
+  }
+
+  /* Cegah Teks Panjang Meluber */
+  h1, h2, h3, h4, h5, p, span {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+/* Smartphone Compact (max-width: 480px) */
+@media (max-width: 480px) {
+  .topbar-container {
+    padding: 6px 10px;
+  }
+  .brand-title {
+    font-size: 1.05rem;
+  }
+  .user-meta {
+    max-width: none;
+    gap: 4px;
+  }
+  .user-name {
+    font-size: 0.78rem;
+    max-width: 85px;
+  }
+  .badge-role {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    margin: 0;
+  }
+  .btn-profile-trigger {
+    padding: 0;
+    width: 34px;
+    justify-content: center;
+  }
+  .btn-profile-trigger span {
+    display: none;
+  }
+  .nav-btn {
+    font-size: 0.72rem;
+    padding: 7px 2px;
+    gap: 3px;
+  }
+  .nav-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .main-wrapper {
+    padding: 12px 8px 60px;
+  }
+}
+
+/* ============================================================
+   2. RWD DASHBOARD
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .action-recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-header-bar h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .section-header-bar .quick-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .section-header-bar .btn-action-primary {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 0.8rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .user-greeting-banner {
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .greeting-user-title {
+    font-size: 1.05rem;
+  }
+
+  .greeting-desc {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  /* 3 Pilar Status Tampil Sejajar Ringkas di Layar HP */
+  .status-summary-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .summary-card {
+    padding: 10px 6px !important;
+    border-radius: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    flex-direction: column !important;
+    text-align: center !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+
+  .summary-content {
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .summary-title {
+    font-size: 0.65rem !important;
+    letter-spacing: 0.2px !important;
+    white-space: nowrap !important;
+    gap: 4px !important;
+    justify-content: center !important;
+  }
+
+  .summary-title::before {
+    width: 6px !important;
+    height: 6px !important;
+  }
+
+  .summary-num {
+    font-size: 1.4rem !important;
+    line-height: 1 !important;
+    margin: 2px 0 !important;
+  }
+
+  .summary-sub {
+    display: none !important;
+  }
+
+  .ponds-section-title {
+    margin-bottom: 10px;
+  }
+
+  .ponds-section-title h3 {
+    font-size: 1rem;
+  }
+
+  .ponds-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .pond-card {
+    padding: 14px !important;
+    border-radius: 12px !important;
+    gap: 10px !important;
+  }
+
+  .pond-card-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+
+  .pond-name {
+    font-size: 0.98rem !important;
+  }
+
+  .pond-meta {
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .status-badge {
+    align-self: flex-start !important;
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+  }
+
+  .pond-metrics-row {
+    padding: 10px 8px !important;
+    gap: 6px !important;
+  }
+
+  .metric-pill span.p-val {
+    font-size: 1.35rem !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+  }
+
+  .metric-pill span.p-label {
+    font-size: 0.7rem !important;
+  }
+
+  .metric-pill span.p-unit {
+    font-size: 0.65rem !important;
+  }
+
+  .pond-footer {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding-top: 10px !important;
+  }
+
+  .pond-footer > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .pond-footer .btn-card-action {
+    flex: 1 !important;
+    justify-content: center !important;
+    height: 34px !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap !important;
+  }
+
+  .pond-footer .btn-card-icon-add {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .modal-log-table {
+    min-width: 600px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .modal-log-table th,
+  .modal-log-table td {
+    padding: 8px 10px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .section-header-bar .quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-title {
+    font-size: 0.58rem !important;
+  }
+
+  .summary-num {
+    font-size: 1.25rem !important;
+  }
+}
+
+/* ============================================================
+   3. RWD RIWAYAT & GRAFIK TREN
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .section-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-header-bar h2 {
+    font-size: 1.25rem;
+  }
+
+  .history-filter-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .select-filter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chart-container-card {
+    padding: 16px 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .chart-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+  }
+
+  .param-selector-group {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+
+  .param-btn {
+    padding: 8px 4px !important;
+    font-size: 0.75rem !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .time-range-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .time-range-pills {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    width: 100% !important;
+    gap: 3px !important;
+  }
+
+  .time-pill-btn {
+    padding: 7px 4px !important;
+    font-size: 0.74rem !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+
+  .chart-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .chart-stat-card {
+    min-width: 0 !important;
+    padding: 8px 10px !important;
+  }
+
+  .stat-card-val {
+    font-size: 1.05rem !important;
+  }
+
+  #trend-canvas {
+    height: 220px !important;
+  }
+
+  .table-container-card {
+    padding: 16px 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .table-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .table-export-btn-group {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+
+  .btn-export-quick {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .export-range-pills {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   4. RWD FORM PENCATATAN KUALITAS AIR (INPUT)
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .form-row-2,
+  .form-row-header-inputs {
+    grid-template-columns: 1fr !important;
+  }
+
+  .form-row-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .form-container-card {
+    padding: 18px 14px !important;
+    border-radius: 14px !important;
+  }
+
+  .form-header {
+    margin-bottom: 16px;
+  }
+
+  .form-header h2 {
+    font-size: 1.22rem;
+  }
+
+  .form-desc {
+    font-size: 0.8rem;
+  }
+
+  .measurement-form {
+    gap: 16px;
+  }
+
+  .parameters-input-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .param-box {
+    padding: 12px 14px !important;
+  }
+
+  .number-input-huge {
+    font-size: 1.85rem !important;
+    height: 52px !important;
+    padding: 6px 8px !important;
+  }
+
+  .session-pill {
+    padding: 10px 6px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .btn-evaluate-huge {
+    padding: 14px 16px !important;
+    font-size: 1rem !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* ============================================================
+   5. RWD HASIL EVALUASI & SOP REKOMENDASI (HASIL)
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .result-wrapper {
+    gap: 14px;
+  }
+
+  .status-banner {
+    padding: 16px 16px !important;
+    border-radius: 12px !important;
+  }
+
+  .banner-top {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .status-meta-left,
+  .status-meta-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .banner-main-status {
+    text-align: left !important;
+    gap: 4px !important;
+  }
+
+  .banner-main-status h2 {
+    font-size: 1.2rem !important;
+  }
+
+  .banner-main-status p {
+    font-size: 0.85rem !important;
+  }
+
+  .result-metrics-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .metric-card {
+    padding: 12px 6px !important;
+    border-radius: 10px !important;
+  }
+
+  .metric-label {
+    font-size: 0.68rem !important;
+  }
+
+  .metric-val {
+    font-size: 1.35rem !important;
+  }
+
+  .metric-status-tag {
+    font-size: 0.65rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .result-footer-buttons {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .result-footer-buttons .btn-action-primary,
+  .result-footer-buttons .btn-outline {
+    width: 100% !important;
+    justify-content: center;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .result-metrics-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================================
+   6. RWD PANEL ADMINISTRATOR (ADMIN)
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .admin-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 14px;
+    gap: 14px;
+  }
+
+  .admin-header-main {
+    width: 100%;
+  }
+
+  .admin-title-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .admin-title-row h2 {
+    font-size: 1.25rem;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .admin-header-actions button,
+  .admin-status-pill {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .admin-stat-card {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  .admin-stat-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+  }
+
+  .admin-stat-number {
+    font-size: 1.5rem !important;
+  }
+
+  .admin-stat-desc {
+    display: none !important;
+  }
+
+  .admin-table-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-filter-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .admin-select-filter {
+    width: 100%;
+  }
+
+  .admin-table-card {
+    padding: 16px 12px;
+    border-radius: 14px;
+  }
+
+  .admin-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+  }
+
+  .admin-table {
+    min-width: 680px;
+    font-size: 0.8rem;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .admin-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================================
+   7. RWD AUTENTIKASI (LOGIN & REGISTER)
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .auth-section {
+    padding: 16px 10px;
+    min-height: 80vh;
+    min-height: 80dvh;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
+    border-radius: 16px;
+    max-width: 100%;
+  }
+
+  .auth-icon-wrapper {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+
+  .auth-header h2 {
+    font-size: 1.35rem;
+  }
+
+  .auth-sub {
+    font-size: 0.82rem;
+  }
+
+  .role-radio-group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .btn-login-submit,
+  .btn-register-submit {
+    padding: 13px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-radio-group {
+    grid-template-columns: 1fr;
+  }
+}

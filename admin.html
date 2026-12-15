@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c48a1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>TambakGuard - Dashboard Administrator</title>
+  <meta name="description" content="Panel administrator sistem TambakGuard untuk manajemen akun dan pengawasan tambak.">
+  <!-- CSS Terpisah & Optimasi Pemuatan Cepat -->
+  <link rel="stylesheet" href="css/common.css?v=63">
+  <link rel="stylesheet" href="css/admin.css?v=63">
+  <link rel="stylesheet" href="css/responsive.css?v=63">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
+</head>
+<body>
+  
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="brand">
+        <h1 class="brand-title">TambakGuard</h1>
+      </div>
+
+      <nav class="nav-links">
+        <a href="admin.html" class="nav-btn active" data-page="admin" id="nav-link-admin">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"></path><path d="M3 21v-2a7 7 0 0 1 14 0v2"></path><circle cx="19" cy="11" r="2"></circle><path d="M19 13v2"></path></svg>
+          Dashboard Administrator
+        </a>
+      </nav>
+
+      <div class="user-profile">
+        <div class="user-meta" id="nav-user-meta" title="Klik untuk membuka Profil & Ganti Kata Sandi">
+          <span id="user-name" class="user-name">Memuat...</span>
+          <span id="user-role-badge" class="badge-role role-admin">Administrator</span>
+        </div>
+        <button type="button" id="btn-user-profile" class="btn-profile-trigger" title="Profil Pengguna & Ganti Kata Sandi">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profil</span>
+        </button>
+        <button id="btn-logout" class="btn-logout" title="Keluar">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="main-wrapper">
+
+   
+    <div class="admin-header-bar">
+      <div class="admin-header-main">
+        <div class="admin-header-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <div class="admin-title-wrap">
+          <div class="admin-title-row">
+            <h2>Dashboard Administrator</h2>
+            <span class="admin-badge-super">Hak Akses Superadmin</span>
+          </div>
+          <p class="admin-subtitle">Pemantauan akun pengguna terdaftar dan kelola otoritas akun pendaftaran baru.</p>
+        </div>
+      </div>
+      <div class="admin-header-actions" style="display:flex; align-items:center; gap:12px;">
+        <button type="button" id="btn-sync-supabase" onclick="triggerManualSupabaseSync()" class="btn-action-primary btn-action-blue" style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; padding:8px 16px; border-radius:8px; border:none; cursor:pointer;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span>Sinkronkan ke Supabase</span>
+        </button>
+        <div class="admin-status-pill">
+          <span class="status-indicator-dot"></span>
+          <span>Sistem Berjalan Normal</span>
+        </div>
+      </div>
+    </div>
+
+   
+    <div id="admin-global-alert" class="admin-alert-banner hidden"></div>
+
+
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card stat-card-purple">
+        <div class="admin-stat-icon stat-icon-purple">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div class="admin-stat-info">
+          <span class="admin-stat-label">Total Semua Akun</span>
+          <strong class="admin-stat-number" id="stat-total-users">0</strong>
+          <span class="admin-stat-desc">Akun pengguna terdaftar</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card stat-card-blue">
+        <div class="admin-stat-icon stat-icon-blue">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+        </div>
+        <div class="admin-stat-info">
+          <span class="admin-stat-label">Akun Baru Terdaftar</span>
+          <strong class="admin-stat-number" id="stat-registered-users">0</strong>
+          <span class="admin-stat-desc">Didaftarkan oleh petambak</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card stat-card-cyan">
+        <div class="admin-stat-icon stat-icon-cyan">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+        <div class="admin-stat-info">
+          <span class="admin-stat-label">Teknisi Lapangan</span>
+          <strong class="admin-stat-number" id="stat-teknisi-users">0</strong>
+          <span class="admin-stat-desc">Pencatat parameter & SOP</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card stat-card-green">
+        <div class="admin-stat-icon stat-icon-green">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </div>
+        <div class="admin-stat-info">
+          <span class="admin-stat-label">Pemilik Tambak</span>
+          <strong class="admin-stat-number" id="stat-pemilik-users">0</strong>
+          <span class="admin-stat-desc">Pengawas seluruh petak tambak</span>
+        </div>
+      </div>
+    </div>
+
+  
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <div class="admin-card-title">
+          <div class="admin-title-badge-wrap">
+            <h3>Daftar Pengguna Sistem TambakGuard</h3>
+            <span class="admin-counter-pill" id="admin-user-count">Memuat daftar pengguna...</span>
+          </div>
+          <p>Memantau akun pengguna terdaftar, peran akses lapangan, serta pengelolaan akun pendaftaran baru.</p>
+        </div>
+      </div>
+
+    
+      <div class="admin-table-controls">
+        <div class="admin-filter-group">
+          <div class="search-input-wrap">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="admin-search-input" placeholder="Cari nama atau username..." oninput="handleFilterUsers()">
+          </div>
+
+          <div class="select-filter-wrap">
+            <select id="admin-role-filter" class="admin-select-filter" onchange="handleFilterUsers()">
+              <option value="all">Semua Peran</option>
+              <option value="teknisi">Teknisi Lapangan</option>
+              <option value="pemilik">Pemilik Tambak</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-table-hint">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        Geser tabel ke samping untuk melihat detail lengkap
+      </div>
+
+     
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 48px; text-align: center;">No</th>
+              <th>Nama Pengguna & ID</th>
+              <th>Peran / Hak Akses</th>
+              <th>Tipe Akun</th>
+              <th>Data Tambak</th>
+              <th style="text-align: center; width: 140px;">Aksi Administrator</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-table-body">
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  
+  <div id="modal-confirm-delete-single" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'modal-confirm-delete-single')">
+    <div class="modal-card modal-admin-confirm">
+      <div class="modal-header">
+        <h3 style="margin: 0; color: #991b1b; font-size: 1.15rem;">Hapus Akun Pengguna</h3>
+        <button type="button" class="modal-close-btn" onclick="closeDeleteSingleModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="modal-body" style="padding-top: 10px;">
+        <div class="modal-admin-warning-icon">
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="18" y1="8" x2="23" y2="13"></line><line x1="23" y1="8" x2="18" y2="13"></line></svg>
+        </div>
+
+        <div class="admin-confirm-text">
+          <h4>Konfirmasi Penghapusan Akun</h4>
+          <p>Apakah Anda yakin ingin menghapus akun <strong id="delete-single-target-name">-</strong> (<code id="delete-single-target-username">@-</code>)?</p>
+          <p style="margin-top: 8px; font-size: 0.8rem; color: #64748b;">Seluruh data petak kolam dan data pengukuran milik pengguna ini akan dihapus permanen dari sistem.</p>
+        </div>
+
+        <input type="hidden" id="delete-single-target-id" value="">
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn-secondary" onclick="closeDeleteSingleModal()">Batal</button>
+        <button type="button" id="btn-execute-delete-single" class="btn-action-primary btn-action-danger" onclick="executeDeleteSingleUser()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Ya, Hapus Akun Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+ 
+  <!-- Supabase Cloud Database Client (Lokal & Andal) -->
+  <script src="js/supabase.min.js" defer></script>
+  <script src="js/supabase-config.js?v=63" defer></script>
+
+  <!-- JAVASCRIPT TERPISAH -->
+  <script src="js/water-rules.js?v=63" defer></script>
+  <script src="js/supabase-sync.js?v=63" defer></script>
+  <script src="js/store.js?v=63" defer></script>
+  <script src="js/profile-modal.js?v=63" defer></script>
+  <script src="js/admin.js?v=63" defer></script>
+</body>
+</html>

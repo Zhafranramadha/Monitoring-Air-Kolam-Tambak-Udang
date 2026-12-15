@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c48a1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Masuk - TambakGuard</title>
+  <meta name="description" content="Halaman masuk sistem TambakGuard untuk teknisi lapangan dan pemilik tambak udang.">
+  <!-- CSS Terpisah & Optimasi Pemuatan Cepat -->
+  <link rel="stylesheet" href="css/common.css?v=63">
+  <link rel="stylesheet" href="css/login.css?v=63">
+  <link rel="stylesheet" href="css/responsive.css?v=63">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
+</head>
+<body>
+
+  <main class="auth-section">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>TambakGuard</h2>
+        <p class="auth-sub">Sistem Monitoring pH, Suhu & DO Tambak Udang</p>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-username">Nama Pengguna (Username / ID)</label>
+          <div class="input-icon-wrap">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="login-username" placeholder="Masukkan ID / Username" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Kata Sandi</label>
+          <div class="input-icon-wrap">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="login-password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+          </div>
+        </div>
+
+        <div id="login-success" class="login-alert-success hidden"></div>
+        <div id="login-error" class="login-alert-danger hidden"></div>
+
+        <button type="submit" id="btn-submit-login" class="btn-primary-large">
+          Masuk ke Sistem Tambak
+        </button>
+      </form>
+
+      <!-- Tautan Buat Akun Baru Sebelum Login -->
+      <div class="auth-register-link-box">
+        <span>Belum memiliki akun petambak?</span>
+        <a href="register.html">Buat Akun Baru Disini &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Supabase Cloud Database Client (Lokal & Andal) -->
+  <script src="js/supabase.min.js" defer></script>
+  <script src="js/supabase-config.js?v=63" defer></script>
+
+  <!-- JAVASCRIPT TERPISAH -->
+  <script src="js/water-rules.js?v=63" defer></script>
+  <script src="js/supabase-sync.js?v=63" defer></script>
+  <script src="js/store.js?v=63" defer></script>
+  <script src="js/profile-modal.js?v=63" defer></script>
+  <script src="js/login.js?v=63" defer></script>
+  <script>
+    (function() {
+      function purgeLegacy() {
+        document.querySelectorAll(".reset-account-wrap, .btn-reset-accounts, .role-selector-box").forEach(function(e){ e.remove(); });
+        document.querySelectorAll("a, button, span, div, p").forEach(function(e){
+          if (e.children.length === 0 && e.textContent && (
+            e.textContent.indexOf("Hapus Semua Akun Pendaftaran") !== -1 ||
+            e.textContent.indexOf("Reset ke Akun Bawaan") !== -1
+          )) {
+            var w = e.closest(".reset-account-wrap") || e;
+            w.remove();
+          }
+        });
+      }
+      purgeLegacy();
+      document.addEventListener("DOMContentLoaded", purgeLegacy);
+      window.addEventListener("pageshow", purgeLegacy);
+      window.addEventListener("load", purgeLegacy);
+    })();
+  </script>
+</body>
+</html>
