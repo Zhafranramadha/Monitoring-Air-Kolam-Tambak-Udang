@@ -6,21 +6,11 @@ function initAdminPage() {
   const currentUser = requireAdmin();
   if (!currentUser) return;
 
-  purgeLegacyDangerElements();
   initNavbar("admin");
   loadAdminDashboard();
 
   window.addEventListener("tg:data-synced", () => {
     loadAdminDashboard();
-  });
-}
-
-function purgeLegacyDangerElements() {
-  const legacyElements = document.querySelectorAll(
-    ".admin-danger-card, #modal-confirm-delete-all, [onclick*='openDeleteAllModal'], [onclick*='executeDeleteAllUsers']"
-  );
-  legacyElements.forEach(el => {
-    try { el.remove(); } catch (e) {}
   });
 }
 

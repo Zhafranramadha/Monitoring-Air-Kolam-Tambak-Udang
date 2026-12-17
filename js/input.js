@@ -475,12 +475,6 @@ function handlePondSelectChange() {
   }
 }
 
-function handleEditSelectedPond() {
-  const select = document.getElementById("input-pond");
-  if (!select || !select.value) return;
-  openEditPondModal(select.value);
-}
-
 // Modal Handlers (Tambah & Edit)
 function openAddPondModal() {
   const modal = document.getElementById("modal-add-pond");

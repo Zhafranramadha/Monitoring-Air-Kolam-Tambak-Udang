@@ -110,11 +110,11 @@ function displayResult(data) {
     parseFloat(data.do_val) || 0,
     data.season || "PENGHUJAN"
   );
-  if (!data.status_category) data.status_category = evalRes.status_category;
-  if (!data.ph_status) data.ph_status = evalRes.ph_status;
-  if (!data.temp_status) data.temp_status = evalRes.temp_status;
-  if (!data.do_status) data.do_status = evalRes.do_status;
-  if (!data.early_warning) data.early_warning = evalRes.early_warning;
+  data.status_category = evalRes.status_category;
+  data.ph_status = evalRes.ph_status;
+  data.temp_status = evalRes.temp_status;
+  data.do_status = evalRes.do_status;
+  data.early_warning = evalRes.early_warning;
   data.action_aeration = evalRes.action_aeration;
   data.action_feeding = evalRes.action_feeding;
   data.action_treatment = evalRes.action_treatment;
@@ -365,13 +365,6 @@ function updateActionUI(actionTaken) {
       Tandai Tindakan Operasional Sudah Dilaksanakan
     `;
   }
-}
-
-function markActionDone() {
-  if (!currentRecord || !currentRecord.id) return;
-  updateStoreAction(currentRecord.id);
-  currentRecord.action_taken = 1;
-  updateActionUI(1);
 }
 
 if (document.readyState === "loading") {

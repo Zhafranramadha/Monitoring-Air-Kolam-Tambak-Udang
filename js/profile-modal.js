@@ -1,9 +1,4 @@
 
-function getUserRoleIcon(role) {
-  return "";
-}
-
-
 function updateUserPassword(username, oldPassword, newPassword, newName = null) {
   if (!username) {
     return { success: false, error: "Identitas pengguna tidak ditemukan." };
@@ -521,7 +516,6 @@ function initNavbar(activePage) {
 }
 
 if (typeof window !== "undefined") {
-  window.getUserRoleIcon = getUserRoleIcon;
   window.updateUserPassword = updateUserPassword;
   window.updateUserProfileName = updateUserProfileName;
   window.getUserProfileModalHTML = getUserProfileModalHTML;

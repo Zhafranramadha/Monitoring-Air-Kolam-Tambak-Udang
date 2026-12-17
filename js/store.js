@@ -367,29 +367,6 @@ function migrateLegacyDataToUserIsolation() {
   }
 }
 
-// Reset total semua akun: menghapus akun terdaftar dan mengembalikan ke akun & kata sandi bawaan
-function resetAllAccounts() {
-  localStorage.removeItem("tg_users");
-  localStorage.removeItem("tg_active_user");
-  localStorage.removeItem("tg_last_registered");
-  localStorage.removeItem("tg_ponds");
-  localStorage.removeItem("tg_measurements");
-
-  try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const k = localStorage.key(i);
-      if (k && (k.startsWith("tg_ponds") || k.startsWith("tg_measurements") || k.startsWith("tg_tombstones"))) {
-        localStorage.removeItem(k);
-      }
-    }
-    sessionStorage.clear();
-  } catch (e) {}
-
-  saveStoreUsers(DEFAULT_USERS);
-  localStorage.setItem("tg_store_version", STORE_VERSION);
-  return DEFAULT_USERS;
-}
-
 // Bersihkan akun demo ("teknisi" & "pemilik") dari seluruh penyimpanan lokal dan cloud
 function purgeDemoAccounts() {
   const demoUsernames = ["teknisi", "pemilik"];
@@ -1466,69 +1443,6 @@ function requireAdmin() {
   return u;
 }
 
-async function adminDeleteAllRegisteredUsers(adminPassword = null) {
-  const currentUser = getCurrentUser();
-  if (!currentUser || !isAdminUser(currentUser)) {
-    return {
-      success: false,
-      error: "Akses Ditolak: Hanya Administrator yang berwenang menghapus semua akun terdaftar!"
-    };
-  }
-
-  if (adminPassword !== null && adminPassword !== undefined) {
-    const adminAccount = findUserByUsername(currentUser.username);
-    if (!adminAccount || String(adminAccount.password).trim() !== String(adminPassword).trim()) {
-      return {
-        success: false,
-        error: "Kata sandi Administrator salah. Penghapusan akun dibatalkan demi keamanan."
-      };
-    }
-  }
-
-  const users = getStoreUsers();
-  const defaultKeys = DEFAULT_USERS.map(u => u.username.toLowerCase());
-
-  
-  const registeredUsers = users.filter(u => !defaultKeys.includes(u.username.toLowerCase().trim()));
-  const removedCount = registeredUsers.length;
-
-  if (removedCount === 0) {
-    return {
-      success: true,
-      count: 0,
-      message: "Tidak ada akun pendaftaran baru yang perlu dihapus. Seluruh akun saat ini adalah akun bawaan sistem."
-    };
-  }
-
-  for (const u of registeredUsers) {
-    const cleanKey = u.username.toLowerCase().trim();
-    recordDeletedUser(cleanKey);
-    localStorage.removeItem(`tg_ponds_${cleanKey}`);
-    localStorage.removeItem(`tg_measurements_${cleanKey}`);
-    localStorage.removeItem(`tg_tombstones_ponds_${cleanKey}`);
-    localStorage.removeItem(`tg_tombstones_meas_${cleanKey}`);
-    try {
-      sessionStorage.removeItem(`tg_ponds_${cleanKey}`);
-      sessionStorage.removeItem(`tg_measurements_${cleanKey}`);
-      sessionStorage.removeItem(`tg_tombstones_ponds_${cleanKey}`);
-      sessionStorage.removeItem(`tg_tombstones_meas_${cleanKey}`);
-    } catch (e) {}
-
-    if (typeof deleteUserFromSupabase === "function") {
-      await deleteUserFromSupabase(cleanKey);
-    }
-  }
-
-
-  saveStoreUsers(DEFAULT_USERS);
-  localStorage.removeItem("tg_last_registered");
-
-  return {
-    success: true,
-    count: removedCount,
-    message: `Berhasil menghapus ${removedCount} akun terdaftar beserta seluruh data petak kolam dan riwayatnya. Akun bawaan sistem tetap aman.`
-  };
-}
 async function adminDeleteSingleUser(username) {
   const currentUser = getCurrentUser();
   if (!currentUser || !isAdminUser(currentUser)) {

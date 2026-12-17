@@ -154,10 +154,14 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
       warnings.push("PERINGATAN OKSIGEN: Oksigen terlarut menipis (3.8 - 4.9 mg/L). Segera tingkatkan aerasi sebelum suhu siang meningkat.");
     } else if (doVal > 8.8) {
       warnings.push("SUPERSATURASI OKSIGEN: Oksigen sangat tinggi (> 8.8 mg/L) akibat blooming alga pekat di bawah terik kemarau. Waspada penyakit gelembung gas.");
+    } else if (doVal > 8.5) {
+      warnings.push("WASPADA OKSIGEN TINGGI: Oksigen terlarut meningkat (8.6 - 8.8 mg/L) akibat fotosintesis alga intensif di siang hari.");
     }
 
     if (ph < 7.2) {
       warnings.push("PERINGATAN ASAM TIDAK NORMAL: pH air kolam < 7.2 tidak lazim di musim kemarau. Indikasi akumulasi asam dari pembusukan bahan organik dasar kolam.");
+    } else if (ph < 7.5) {
+      warnings.push("WASPADA PENURUNAN pH: pH air kolam mulai turun (7.2 - 7.4). Pantau alkalinitas dan kebersihan bahan organik dasar kolam.");
     } else if (ph > 8.8) {
       warnings.push("PERINGATAN BASA TINGGI: pH menembus > 8.8 akibat konsumsi CO2 fitoplankton intensif. Risiko racun amonia bebas (NH3) meningkat tajam.");
     } else if (ph > 8.5) {
@@ -166,6 +170,8 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
 
     if (temp < 26.0) {
       warnings.push("PERINGATAN SUHU DINGIN: Suhu air kolam < 26°C. Metabolisme udang melambat dan pencernaan terhenti.");
+    } else if (temp < 28.0) {
+      warnings.push("WASPADA SUHU DINGIN: Suhu air kolam mulai turun (26.0 - 27.9°C). Nafsu makan udang berpotensi melambat.");
     } else if (temp > 33.0) {
       warnings.push("PERINGATAN PANAS EKSTREM: Suhu air kolam menembus > 33°C akibat cuaca terik kemarau. Udang rentan stres termal akut.");
     } else if (temp > 31.5) {
@@ -179,6 +185,8 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
       warnings.push("PERINGATAN OKSIGEN: Oksigen terlarut menipis (3.5 - 4.7 mg/L) karena tutupan awan mendung membatasi proses fotosintesis fitoplankton.");
     } else if (doVal > 10.0) {
       warnings.push("SUPERSATURASI EKSTREM: DO melompat sangat tinggi (> 10.0 mg/L) akibat lonjakan fitoplankton mendadak pasca hujan lebat.");
+    } else if (doVal > 8.5) {
+      warnings.push("WASPADA OKSIGEN TINGGI: Oksigen terlarut meningkat (8.6 - 10.0 mg/L) akibat lonjakan aktivitas fitoplankton.");
     }
 
     if (ph < 7.0) {
@@ -187,6 +195,8 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
       warnings.push("WASPADA PENURUNAN pH: pH air kolam turun (7.0 - 7.4) akibat curah hujan tinggi.");
     } else if (ph > 8.7) {
       warnings.push("PERINGATAN BASA TINGGI: pH air kolam > 8.7 akibat blooming alga lebat.");
+    } else if (ph > 8.4) {
+      warnings.push("WASPADA BASA: pH air kolam meningkat (8.5 - 8.7) akibat pertumbuhan fitoplankton. Pantau agar tidak menembus batas bahaya > 8.7.");
     }
 
     if (temp < 26.0) {
@@ -195,6 +205,8 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
       warnings.push("WASPADA SUHU DINGIN: Suhu air rendah (26.0 - 27.4°C) pasca hujan.");
     } else if (temp > 33.0) {
       warnings.push("PERINGATAN SUHU TINGGI: Suhu air mencapai > 33°C saat cuaca terik mendadak setelah hujan (efek rumah kaca tambak).");
+    } else if (temp > 31.5) {
+      warnings.push("WASPADA SUHU HANGAT: Suhu air meningkat (31.6 - 33.0°C) saat cuaca terik pasca hujan. Konsumsi oksigen udang meningkat.");
     }
   }
 
@@ -202,57 +214,86 @@ function evaluateWaterQuality(ph, temp, doVal, season = "PENGHUJAN") {
     ? warnings.join(" ")
     : `LINGKUNGAN STABIL & OPTIMAL (${rules.name.toUpperCase()}): Seluruh parameter pH, Suhu, dan Oksigen berada pada rentang ideal standar operasional ${rules.name}. Udang aktif dan nafsu makan terjaga.`;
 
-  // Evaluasi Kondisi Parameter Sesuai Matriks SOP Jurnal/Paper (Tabel 2)
-  const isDoKritis = doVal < 3.8 || (do_status === "BAHAYA" && doVal < rules.do.safeMin);
-  const isDoMenipis = !isDoKritis && (do_status === "WASPADA" || (doVal >= 3.5 && doVal < 5.0));
-  const isPhAsam = ph < 7.0 || (ph_status === "BAHAYA" && ph < rules.ph.safeMin);
-  const isPhBasa = ph > 8.7 || (ph_status === "BAHAYA" && ph > rules.ph.safeMax);
-  const isTempDingin = temp < 26.0 || (temp_status === "BAHAYA" && temp < rules.temp.safeMin);
-  const isTempPanas = temp > 33.0 || (temp_status === "BAHAYA" && temp > rules.temp.safeMax);
+  // Evaluasi Kondisi Parameter Berbasis Klasifikasi Musim Aktif (Prioritas: BAHAYA > WASPADA > AMAN)
+  const isDoKritis = do_status === "BAHAYA" && doVal < rules.do.safeMin;
+  const isDoTinggiBahaya = do_status === "BAHAYA" && doVal > rules.do.safeMax;
+  const isPhAsamBahaya = ph_status === "BAHAYA" && ph < rules.ph.safeMin;
+  const isPhBasaBahaya = ph_status === "BAHAYA" && ph > rules.ph.safeMax;
+  const isTempDinginBahaya = temp_status === "BAHAYA" && temp < rules.temp.safeMin;
+  const isTempPanasBahaya = temp_status === "BAHAYA" && temp > rules.temp.safeMax;
 
-  // 1. Tindakan Aerasi & Kincir Air
+  const isDoMenipis = do_status === "WASPADA" && doVal < rules.do.safeMin;
+  const isDoTinggiWaspada = do_status === "WASPADA" && doVal > rules.do.safeMax;
+  const isPhAsamWaspada = ph_status === "WASPADA" && ph < rules.ph.safeMin;
+  const isPhBasaWaspada = ph_status === "WASPADA" && ph > rules.ph.safeMax;
+  const isTempDinginWaspada = temp_status === "WASPADA" && temp < rules.temp.safeMin;
+  const isTempPanasWaspada = temp_status === "WASPADA" && temp > rules.temp.safeMax;
+
+  // 1. Tindakan Aerasi & Kincir Air (Prioritas BAHAYA -> WASPADA -> AMAN)
   let action_aeration = "Jalankan jadwal operasional kincir reguler sesuai SOP standar.";
   if (isDoKritis) {
     action_aeration = "Nyalakan seluruh kincir air dan blower cadangan secara maksimal.";
+  } else if (isPhAsamBahaya) {
+    action_aeration = "Nyalakan kincir air untuk membantu homogenisasi air kolam.";
+  } else if (isTempPanasBahaya) {
+    action_aeration = "Maksimalkan kincir air untuk membantu pelepasan panas.";
+  } else if (isTempDinginBahaya) {
+    action_aeration = "Maksimalkan aerasi kincir air untuk membantu menjaga difusi oksigen";
+  } else if (isPhBasaBahaya || isDoTinggiBahaya) {
+    action_aeration = "Jalankan kincir reguler sesuai SOP standar kolam.";
   } else if (isDoMenipis) {
     action_aeration = "Tambah 1–2 kincir operasional dan perpanjang durasi aerasi.";
-  } else if (isPhAsam) {
+  } else if (isPhAsamWaspada) {
     action_aeration = "Nyalakan kincir air untuk membantu homogenisasi air kolam.";
-  } else if (isTempPanas) {
+  } else if (isTempPanasWaspada) {
     action_aeration = "Maksimalkan kincir air untuk membantu pelepasan panas.";
-  } else if (isTempDingin) {
+  } else if (isTempDinginWaspada) {
     action_aeration = "Maksimalkan aerasi kincir air untuk membantu menjaga difusi oksigen";
-  } else if (isPhBasa) {
+  } else if (isPhBasaWaspada || isDoTinggiWaspada) {
     action_aeration = "Jalankan kincir reguler sesuai SOP standar kolam.";
   }
 
-  // 2. Tindakan Manajemen Pakan
+  // 2. Tindakan Manajemen Pakan (Prioritas BAHAYA -> WASPADA -> AMAN)
   let action_feeding = "Berikan pakan 100% normal sesuai jadwal harian.";
   if (isDoKritis) {
     action_feeding = "Hentikan total (stop) pemberian pakan sesi ini.";
+  } else if (isTempDinginBahaya) {
+    action_feeding = "Pangkas pakan 20% – 30% karena pencernaan udang melambat.";
+  } else if (isTempPanasBahaya) {
+    action_feeding = "Pangkas pakan 15% pada siang terik (11.00–14.00): alihkan porsi ke jam sejuk.";
+  } else if (isPhBasaBahaya || isDoTinggiBahaya) {
+    action_feeding = "Pangkas pakan 15% pada siang hari terik.";
+  } else if (isPhAsamBahaya) {
+    action_feeding = "Kurangi porsi pakan jika nafsu makan udang menurun.";
   } else if (isDoMenipis) {
     action_feeding = "Kurangi porsi pakan 20% – 30%; cek anco pakan setelah 2 jam.";
-  } else if (isTempDingin) {
+  } else if (isTempDinginWaspada) {
     action_feeding = "Pangkas pakan 20% – 30% karena pencernaan udang melambat.";
-  } else if (isTempPanas) {
+  } else if (isTempPanasWaspada) {
     action_feeding = "Pangkas pakan 15% pada siang terik (11.00–14.00): alihkan porsi ke jam sejuk.";
-  } else if (isPhBasa) {
+  } else if (isPhBasaWaspada || isDoTinggiWaspada) {
     action_feeding = "Pangkas pakan 15% pada siang hari terik.";
-  } else if (isPhAsam) {
+  } else if (isPhAsamWaspada) {
     action_feeding = "Kurangi porsi pakan jika nafsu makan udang menurun.";
   }
 
-  // 3. Tindakan Perlakuan Air & Pengapuran
+  // 3. Tindakan Perlakuan Air & Pengapuran (Prioritas BAHAYA -> WASPADA -> AMAN)
   let action_treatment = "Sifon dasar kolam rutin dan aplikasi probiotik berkala.";
   if (isDoKritis) {
     action_treatment = "Hindari pergantian air drastis; siapkan probiotik setelah DO stabil ≥ 5,0mg/L.";
-  } else if (isPhAsam) {
+  } else if (isPhAsamBahaya) {
     action_treatment = "Tebarkan kapur Dolomit/Kaptan 15–25 ppm merata; cek ulang pH setelah 2 jam.";
-  } else if (isPhBasa) {
+  } else if (isPhBasaBahaya || isDoTinggiBahaya) {
     action_treatment = "Buang air permukaan (skimming) tipis-tipis; beri molase 3–5 ppm.";
+  } else if (isTempDinginBahaya || isTempPanasBahaya) {
+    action_treatment = "Sifon dasar kolam rutin dan pertahankan pemberian probiotik mingguan.";
   } else if (isDoMenipis) {
     action_treatment = "Pertahankan level air kolam dan periksa putaran dinamo kincir.";
-  } else if (isTempDingin || isTempPanas) {
+  } else if (isPhAsamWaspada) {
+    action_treatment = "Tebarkan kapur Dolomit/Kaptan 15–25 ppm merata; cek ulang pH setelah 2 jam.";
+  } else if (isPhBasaWaspada || isDoTinggiWaspada) {
+    action_treatment = "Buang air permukaan (skimming) tipis-tipis; beri molase 3–5 ppm.";
+  } else if (isTempDinginWaspada || isTempPanasWaspada) {
     action_treatment = "Sifon dasar kolam rutin dan pertahankan pemberian probiotik mingguan.";
   }
 

@@ -1,22 +1,6 @@
 
 
-function purgeObsoleteResetElements() {
-  try {
-    document.querySelectorAll(".reset-account-wrap, .btn-reset-accounts, .role-selector-box, .btn-quick-role, [onclick*='quickLogin'], [onclick*='handleResetAccounts'], [onclick*='resetAllAccounts']").forEach(el => el.remove());
-    document.querySelectorAll("button, a, span, p, div").forEach(el => {
-      if (el.children.length === 0 && el.textContent && (
-        el.textContent.includes("Hapus Semua Akun Pendaftaran") ||
-        el.textContent.includes("Reset ke Akun Bawaan")
-      )) {
-        const wrap = el.closest(".reset-account-wrap") || el;
-        wrap.remove();
-      }
-    });
-  } catch (e) {}
-}
-
 function initLoginPage() {
-  purgeObsoleteResetElements();
   const urlParams = new URLSearchParams(window.location.search);
   const isRegistered = urlParams.get("registered") === "1";
   const regUser = urlParams.get("user");
@@ -79,9 +63,6 @@ function initLoginPage() {
     form.dataset.initialized = "true";
   }
 }
-
-window.addEventListener("pageshow", purgeObsoleteResetElements);
-window.addEventListener("load", purgeObsoleteResetElements);
 
 async function handleLogin(e) {
   e.preventDefault();

@@ -383,16 +383,6 @@ async function handleDeletePond(pondId) {
 // MODAL LIHAT AKSI & DATA LOG PER KOLAM (DENGAN DOC / HARI KE-)
 // ============================================================
 
-function changeModalSortOrder(pondId, order) {
-  currentModalSortOrder = order;
-  openPondActionLogModal(pondId);
-}
-
-function toggleModalSortOrder(pondId) {
-  currentModalSortOrder = currentModalSortOrder === "asc" ? "desc" : "asc";
-  openPondActionLogModal(pondId);
-}
-
 function openPondActionLogModal(pondId) {
   const modal = document.getElementById("modal-pond-action-log");
   const bodyEl = document.getElementById("modal-action-log-body");

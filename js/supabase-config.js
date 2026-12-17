@@ -16,15 +16,6 @@ function resolveDbTable(name) {
   return name;
 }
 
-function getFallbackDbTable(name) {
-  if (!name) return name;
-  const clean = String(name).trim().toLowerCase();
-  if (clean === "ponds" || clean === "kolam") return "kolam";
-  if (clean === "profiles" || clean === "pengguna") return "pengguna";
-  if (clean === "measurements" || clean === "pengukuran") return "pengukuran";
-  return name;
-}
-
 function wrapClientWithTableSupport(client) {
   if (!client || client._isWrappedForIdTables) return client;
   const originalFrom = client.from.bind(client);
@@ -235,5 +226,4 @@ if (typeof window !== "undefined") {
   window.getSupabase = initSupabase;
   window.DB_TABLES = DB_TABLES;
   window.resolveDbTable = resolveDbTable;
-  window.getFallbackDbTable = getFallbackDbTable;
 }
