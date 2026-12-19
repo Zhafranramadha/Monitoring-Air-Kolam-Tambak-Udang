@@ -23,19 +23,6 @@
   margin-bottom: 24px;
 }
 
-.register-icon-wrapper {
-  width: 52px;
-  height: 52px;
-  background: var(--primary-navy);
-  color: #ffffff;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 14px;
-  box-shadow: none;
-}
-
 .register-header h2 {
   font-size: 1.5rem;
   font-weight: 800;
@@ -47,18 +34,6 @@
   color: var(--text-muted);
   font-size: 0.9rem;
   margin-top: 4px;
-}
-
-.register-notice-pill {
-  margin-top: 10px;
-  display: inline-block;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
-  font-size: 0.8rem;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-weight: 600;
 }
 
 .register-form {
@@ -227,17 +202,6 @@
 
 .register-footer-nav a:hover {
   text-decoration: underline;
-}
-
-.register-info-box {
-  margin-top: 16px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.76rem;
-  color: #92400e;
-  line-height: 1.4;
 }
 
 .farm-code-box {

@@ -424,99 +424,6 @@
   line-height: 1.5;
 }
 
-.action-execution-box {
-  margin-top: 20px;
-  background: #f1f5f9;
-  border-radius: var(--radius-md);
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.action-check-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.check-title {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-dark);
-}
-
-.badge-pending {
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 12px;
-}
-
-.badge-done {
-  background: #d1fae5;
-  color: #065f46;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 12px;
-}
-
-.btn-execute-action {
-  background: var(--status-safe);
-  color: #ffffff;
-  border: none;
-  padding: 10px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s ease;
-}
-
-.btn-execute-action:hover {
-  background: #047857;
-}
-
-.btn-execute-action:disabled {
-  background: #94a3b8;
-  cursor: not-allowed;
-}
-
-.clinical-boundary-card {
-  background: #eff6ff;
-  border: 1.5px solid #bfdbfe;
-  border-radius: var(--radius-md);
-  padding: 14px 18px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.boundary-icon {
-  font-size: 1.3rem;
-}
-
-.boundary-content strong {
-  font-size: 0.85rem;
-  color: #1e40af;
-  display: block;
-}
-
-.boundary-content p {
-  font-size: 0.8rem;
-  color: #1d4ed8;
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
 .result-footer-buttons {
   display: flex;
   gap: 12px;
@@ -525,13 +432,13 @@
 }
 
 .btn-action-primary {
-  background: var(--status-safe);
+  background: var(--primary-navy);
   color: #ffffff;
-  border: none;
-  outline: none;
+  border: 1px solid var(--primary-navy);
   padding: 10px 18px;
-  font-size: 0.88rem;
-  font-weight: 700;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 600;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -539,8 +446,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   text-decoration: none;
   white-space: nowrap;
 }

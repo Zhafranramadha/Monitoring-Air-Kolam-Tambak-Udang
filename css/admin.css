@@ -2,27 +2,6 @@
    TAMBAKGUARD - CSS KHUSUS HALAMAN ADMINISTRATOR (admin.css)
    ============================================================ */
 
-/* PEMBERSIHAN MUTLAK ZONA DANGER MASSAL / LEGACY CACHE */
-.admin-danger-card,
-#modal-confirm-delete-all,
-.danger-card-left,
-.danger-card-right,
-.danger-icon-box,
-.danger-text-box,
-#btn-execute-delete-all,
-.admin-password-prompt-box {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  height: 0 !important;
-  width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  overflow: hidden !important;
-}
-
 /* ============================================================
    HEADER PANEL ADMINISTRATOR
    ============================================================ */

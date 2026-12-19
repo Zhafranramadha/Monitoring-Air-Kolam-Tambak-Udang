@@ -548,25 +548,25 @@ textarea:disabled {
 .topbar .badge-role.role-teknisi,
 .user-meta .badge-role.role-teknisi,
 .badge-role.role-teknisi {
-  background: rgba(56, 189, 248, 0.16) !important;
-  color: #e0f2fe !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  background: #f1f5f9 !important;
+  color: var(--primary-navy) !important;
+  border: 1px solid var(--border-light) !important;
 }
 
 .topbar .badge-role.role-pemilik,
 .user-meta .badge-role.role-pemilik,
 .badge-role.role-pemilik {
-  background: rgba(52, 211, 153, 0.16) !important;
-  color: #d1fae5 !important;
-  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  background: #f0fdf4 !important;
+  color: var(--status-safe) !important;
+  border: 1px solid var(--status-safe-border) !important;
 }
 
 .topbar .badge-role.role-admin,
 .user-meta .badge-role.role-admin,
 .badge-role.role-admin {
-  background: rgba(168, 85, 247, 0.2) !important;
-  color: #f3e8ff !important;
-  border: 1px solid rgba(192, 132, 252, 0.4) !important;
+  background: #f1f5f9 !important;
+  color: var(--text-dark) !important;
+  border: 1px solid var(--border-strong) !important;
 }
 
 /* Greeting Hero Card on Dashboard */

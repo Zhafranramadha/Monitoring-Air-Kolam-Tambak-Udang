@@ -1209,27 +1209,6 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
   }
 }
 
-function updateStoreAction(id, targetUsername = null) {
-  const list = getStoreMeasurements(targetUsername);
-  const item = list.find(m => m.id === id || String(m.id) === String(id));
-  if (item) {
-    item.action_taken = 1;
-    saveStoreMeasurementList(list, targetUsername);
-    const farmUsers = getFarmUsernames(targetUsername);
-    const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-    for (const fu of farmUsers) {
-      if (fu !== currentClean) {
-        let uList = getStoreMeasurements(fu);
-        const uIdx = uList.findIndex(m => m.id === id || String(m.id) === String(id));
-        if (uIdx !== -1) {
-          uList[uIdx].action_taken = 1;
-          saveStoreMeasurementList(uList, fu);
-        }
-      }
-    }
-  }
-}
-
 function getStoreMeasurementById(id, targetUsername = null) {
   const list = getStoreMeasurements(targetUsername);
   const targetId = Number(id);
