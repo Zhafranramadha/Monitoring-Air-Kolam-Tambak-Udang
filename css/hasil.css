@@ -24,146 +24,147 @@
 
 .btn-outline {
   background: #ffffff;
-  border: 1.5px solid var(--primary-blue);
+  border: 1px solid var(--border-strong);
   padding: 8px 16px;
+  min-height: 40px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
-  color: var(--primary-blue);
+  color: var(--text-dark);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
 }
 
 .btn-outline:hover {
-  background: #f0f7ff;
+  background: #f8fafc;
   border-color: var(--primary-navy);
   color: var(--primary-navy);
 }
 
-/* Big Status Banner */
+/* Status Banner Minimalis (Putih Bersih + Indikator Status) */
 .status-banner {
-  border-radius: 12px;
-  padding: 14px 18px;
-  box-shadow: 0 1px 3px rgba(12, 72, 161, 0.05), 0 4px 16px rgba(12, 72, 161, 0.03);
-  border: 1.5px solid #bae6fd;
-  background: #f0f7ff;
-  color: var(--primary-navy);
-  transition: all 0.2s ease;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: none;
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-dark);
+  transition: border-color 0.15s ease;
 }
 
-/* Status: Aman (Hijau) */
+/* Status: Aman */
 .banner-safe {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+  background: #ffffff;
+  border-color: var(--border-light);
+  color: var(--text-dark);
 }
 
 .banner-safe .banner-top {
-  border-bottom-color: rgba(5, 150, 105, 0.15);
+  border-bottom-color: #f1f5f9;
 }
 
 .banner-safe .banner-badge-pond {
-  border-color: #a7f3d0;
-  color: #065f46;
+  border-color: var(--border-light);
+  color: var(--text-dark);
 }
 
 .banner-safe .banner-badge-doc,
 .banner-safe.status-banner .badge-season,
 .banner-safe.status-banner .season-kemarau,
 .banner-safe.status-banner .season-penghujan {
-  background: #d1fae5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: #f8fafc;
+  border-color: var(--border-light);
+  color: var(--text-muted);
 }
 
 .banner-safe .banner-badge-time {
-  color: #047857;
+  color: var(--text-muted);
 }
 
 .banner-safe .status-dot-indicator {
-  background: #059669;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+  background: var(--status-safe);
+  box-shadow: none;
 }
 
 .banner-safe .banner-main-status h2 {
-  color: #065f46;
+  color: var(--text-dark);
 }
 
 .banner-warning {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #ffffff;
+  border-color: var(--status-warn-border);
+  color: var(--text-dark);
 }
 
 .banner-warning .banner-top {
-  border-bottom-color: rgba(217, 119, 6, 0.15);
+  border-bottom-color: #f1f5f9;
 }
 
 .banner-warning .banner-badge-pond {
-  border-color: #fde68a;
-  color: #92400e;
+  border-color: var(--border-light);
+  color: var(--text-dark);
 }
 
 .banner-warning .banner-badge-doc,
 .banner-warning.status-banner .badge-season,
 .banner-warning.status-banner .season-kemarau,
 .banner-warning.status-banner .season-penghujan {
-  background: #fef3c7;
-  border-color: #fde68a;
-  color: #b45309;
+  background: #f8fafc;
+  border-color: var(--border-light);
+  color: var(--text-muted);
 }
 
 .banner-warning .banner-badge-time {
-  color: #b45309;
+  color: var(--text-muted);
 }
 
 .banner-warning .status-dot-indicator {
-  background: #d97706;
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+  background: var(--status-warn);
+  box-shadow: none;
 }
 
 .banner-warning .banner-main-status h2 {
-  color: #92400e;
+  color: var(--text-dark);
 }
 
 
 .banner-danger {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+  background: #ffffff;
+  border-color: var(--status-danger-border);
+  color: var(--text-dark);
 }
 
 .banner-danger .banner-top {
-  border-bottom-color: rgba(220, 38, 38, 0.15);
+  border-bottom-color: #f1f5f9;
 }
 
 .banner-danger .banner-badge-pond {
-  border-color: #fecaca;
-  color: #991b1b;
+  border-color: var(--border-light);
+  color: var(--text-dark);
 }
 
 .banner-danger .banner-badge-doc,
 .banner-danger.status-banner .badge-season,
 .banner-danger.status-banner .season-kemarau,
 .banner-danger.status-banner .season-penghujan {
-  background: #fee2e2;
-  border-color: #fecaca;
-  color: #b91c1c;
+  background: #f8fafc;
+  border-color: var(--border-light);
+  color: var(--text-muted);
 }
 
 .banner-danger .banner-badge-time {
-  color: #b91c1c;
+  color: var(--text-muted);
 }
 
 .banner-danger .status-dot-indicator {
-  background: #dc2626;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+  background: var(--status-danger);
+  box-shadow: none;
 }
 
 .banner-danger .banner-main-status h2 {
-  color: #991b1b;
+  color: var(--status-danger);
 }
 
 .banner-top {
@@ -272,16 +273,16 @@
 
 .metric-card {
   background: var(--card-bg);
-  border: 1.5px solid var(--border-light);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 16px;
   text-align: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .metric-label {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   display: block;
 }
@@ -291,9 +292,10 @@
 }
 
 .metric-val {
-  font-size: 1.9rem;
-  font-weight: 850;
-  color: var(--primary-navy);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-unit {
@@ -305,65 +307,74 @@
 .metric-status-tag {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  background: #e0f2fe;
-  color: var(--primary-blue);
-  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #f8fafc;
+  color: var(--text-muted);
+  border: 1px solid var(--border-light);
 }
 
-.tag-safe,
-.tag-warn,
+.tag-safe {
+  background: var(--status-safe-bg);
+  color: var(--status-safe);
+  border: 1px solid var(--status-safe-border);
+}
+
+.tag-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  border: 1px solid var(--status-warn-border);
+}
+
 .tag-danger {
-  background: #e0f2fe;
-  color: var(--primary-blue);
-  border: 1px solid #bae6fd;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  border: 1px solid var(--status-danger-border);
 }
 
 
 .early-warning-box {
-  background: #f0f7ff;
-  border: 1.5px solid #bae6fd;
-  border-left: 5px solid var(--primary-blue);
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .box-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--primary-navy);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-dark);
   margin-bottom: 6px;
 }
 
 .box-title svg {
-  color: var(--primary-blue);
-  stroke: var(--primary-blue);
+  color: var(--primary-navy);
+  stroke: var(--primary-navy);
 }
 
 .box-body {
-  font-size: 0.92rem;
-  color: #1e293b;
+  font-size: 0.9rem;
+  color: #334155;
   line-height: 1.55;
   font-weight: 500;
 }
 .operational-actions-container {
   background: var(--card-bg);
-  border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: none;
 }
 
 .actions-header h3 {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--primary-navy);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-dark);
 }
 
 .sub-header-text {
@@ -371,47 +382,46 @@
   color: var(--text-muted);
   display: block;
   margin-top: 2px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .action-items-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .action-card {
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid #e2e8f0;
-  border-left: 5px solid var(--primary-blue);
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
   background: #f8fafc;
 }
 
 .action-card-header {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .action-badge {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.76rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--primary-navy);
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
 }
 
 .action-kincir,
 .action-feeding,
 .action-water {
-  border-left: 5px solid var(--primary-blue);
+  border-left: 1px solid var(--border-light);
   background: #f8fafc;
 }
 
 .action-card-text {
-  font-size: 0.92rem;
-  color: #1e293b;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .action-execution-box {

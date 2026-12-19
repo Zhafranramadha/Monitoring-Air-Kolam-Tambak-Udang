@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0c48a1">
+  <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Masuk - TambakGuard</title>
   <meta name="description" content="Halaman masuk sistem TambakGuard untuk teknisi lapangan dan pemilik tambak udang.">
   <!-- CSS Terpisah & Optimasi Pemuatan Cepat -->
-  <link rel="stylesheet" href="css/common.css?v=65">
-  <link rel="stylesheet" href="css/login.css?v=65">
-  <link rel="stylesheet" href="css/responsive.css?v=65">
+  <link rel="stylesheet" href="css/common.css?v=66">
+  <link rel="stylesheet" href="css/login.css?v=66">
+  <link rel="stylesheet" href="css/responsive.css?v=66">
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,15 +26,15 @@
   <main class="auth-section">
     <div class="auth-card">
       <div class="auth-header">
-        <h2>TambakGuard</h2>
-        <p class="auth-sub">Sistem Monitoring pH, Suhu & DO Tambak Udang</p>
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-dark); margin: 0;">TambakGuard</h1>
+        <p class="auth-sub">Sistem Monitoring pH, Suhu &amp; DO Tambak Udang</p>
       </div>
 
       <form id="login-form" class="auth-form">
         <div class="form-group">
           <label for="login-username">Nama Pengguna (Username / ID)</label>
           <div class="input-icon-wrap">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <input type="text" id="login-username" placeholder="Masukkan ID / Username" required autocomplete="username">
           </div>
         </div>
@@ -42,7 +42,7 @@
         <div class="form-group">
           <label for="login-password">Kata Sandi</label>
           <div class="input-icon-wrap">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <input type="password" id="login-password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
           </div>
         </div>
@@ -58,7 +58,7 @@
       <!-- Tautan Buat Akun Baru Sebelum Login -->
       <div class="auth-register-link-box">
         <span>Belum memiliki akun petambak?</span>
-        <a href="register.html">Buat Akun Baru Disini &rarr;</a>
+        <a href="register.html">Buat Akun Baru Disini</a>
       </div>
     </div>
   </main>

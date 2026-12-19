@@ -83,14 +83,14 @@
     margin: 0;
   }
   .btn-profile-trigger {
-    height: 34px;
-    padding: 0 8px;
-    font-size: 0.75rem;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.78rem;
     border-radius: 8px;
   }
   .btn-logout {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     border-radius: 8px;
   }
@@ -100,21 +100,28 @@
     display: flex;
     gap: 4px;
     padding: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
     margin-top: 2px;
   }
   .nav-btn {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 44px;
     padding: 8px 4px;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 700;
     justify-content: center;
     text-align: center;
     white-space: nowrap;
-    border-radius: 8px;
+    border-radius: 6px;
     gap: 5px;
+  }
+  .nav-btn.active {
+    background: #ffffff;
+    color: var(--primary-navy);
+    border: 1px solid var(--border-light);
   }
   .nav-btn svg {
     width: 15px;
@@ -184,16 +191,17 @@
     height: 40px;
   }
 
-  /* Penyesuaian Target Sentuh Tombol di HP */
+  /* Penyesuaian Target Sentuh Tombol di HP (Minimal 44px sesuai R-03) */
   button,
   .btn-action-primary,
   .btn-outline,
   .btn-card-action,
+  .btn-card-icon-add,
   .btn-export-quick,
   .btn-table-edit,
   .btn-table-delete,
   .btn-table-sop {
-    min-height: 36px;
+    min-height: 44px;
     touch-action: manipulation;
   }
 

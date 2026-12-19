@@ -11,10 +11,10 @@
 .register-card {
   background: var(--card-bg);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
   width: 100%;
-  max-width: 520px;
-  padding: 36px 30px;
+  max-width: 500px;
+  padding: 32px 28px;
   border: 1px solid var(--border-light);
 }
 
@@ -24,23 +24,23 @@
 }
 
 .register-icon-wrapper {
-  width: 64px;
-  height: 64px;
-  background: linear-gradient(135deg, #059669, #0284c7);
+  width: 52px;
+  height: 52px;
+  background: var(--primary-navy);
   color: #ffffff;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 14px;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  box-shadow: none;
 }
 
 .register-header h2 {
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  color: var(--primary-navy);
-  letter-spacing: 0.5px;
+  color: var(--text-dark);
+  letter-spacing: -0.02em;
 }
 
 .register-sub {
@@ -94,66 +94,68 @@
 
 .input-icon-wrap input {
   width: 100%;
-  padding: 13px 14px 13px 44px;
-  font-size: 0.95rem;
-  border: 1.5px solid var(--border-light);
+  padding: 12px 14px 12px 44px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: #f8fafc;
-  outline: none;
-  transition: all 0.2s;
+  background: #ffffff;
+  color: var(--text-dark);
+  transition: border-color 0.15s ease;
 }
 
 .input-icon-wrap input:focus {
-  border-color: var(--primary-blue);
+  border-color: var(--primary-navy);
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
 }
 
 .role-radio-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
   margin-top: 4px;
 }
 
 .role-radio-card {
   position: relative;
-  border: 2px solid var(--border-light);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
+  min-height: 44px;
   cursor: pointer;
-  background: #f8fafc;
-  transition: all 0.2s ease;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
 .role-radio-card:hover {
-  border-color: var(--primary-blue);
-  background: #f0fdfa;
+  border-color: var(--primary-navy);
+  background: #f8fafc;
 }
 
 .role-radio-card input[type="radio"] {
   margin: 0;
-  accent-color: var(--primary-blue);
+  accent-color: var(--primary-navy);
   cursor: pointer;
 }
 
 .role-radio-card input[type="radio"]:checked ~ .role-content strong {
-  color: var(--primary-blue);
+  color: var(--primary-navy);
 }
 
 .role-radio-card:has(input[type="radio"]:checked) {
-  border-color: var(--primary-blue);
-  background: #f0f9ff;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.2);
+  border-color: var(--primary-navy);
+  background: #f8fafc;
+  box-shadow: none;
 }
 
 .role-content strong {
   display: block;
   font-size: 0.88rem;
-  color: var(--primary-navy);
+  color: var(--text-dark);
 }
 
 .role-content span {
@@ -165,16 +167,17 @@
 }
 
 .btn-register-submit {
-  background: var(--primary-blue);
+  background: var(--primary-navy);
   color: #ffffff;
-  border: none;
-  padding: 14px;
-  font-size: 1rem;
-  font-weight: 700;
+  border: 1px solid var(--primary-navy);
+  padding: 12px 16px;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
-  transition: all 0.2s;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
   margin-top: 6px;
   display: flex;
   align-items: center;
@@ -183,8 +186,7 @@
 }
 
 .btn-register-submit:hover {
-  background: #0369a1;
-  transform: translateY(-1px);
+  background: var(--primary-hover);
 }
 
 .register-alert-danger {

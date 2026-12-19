@@ -1,36 +1,37 @@
 .form-container-card {
   background: var(--card-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
+  box-shadow: none;
   border: 1px solid var(--border-light);
-  padding: 28px 24px;
+  padding: 24px;
   max-width: 800px;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
 .form-header {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .btn-back {
   background: transparent;
   border: none;
-  color: var(--primary-blue);
-  font-weight: 700;
-  font-size: 0.88rem;
+  color: var(--primary-navy);
+  font-weight: 600;
+  font-size: 0.86rem;
   cursor: pointer;
   padding: 4px 0;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
 }
 
 .form-header h2 {
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: var(--primary-navy);
+  color: var(--text-dark);
+  letter-spacing: -0.02em;
 }
 
 .form-desc {
@@ -123,61 +124,50 @@
   gap: 5px;
   text-align: center;
   padding: 10px 8px;
-  background: #f1f5f9;
-  border: 1.5px solid var(--border-light);
+  min-height: 44px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.session-radio input:checked + .session-pill {
-  background: var(--primary-blue);
-  color: #ffffff;
-  border-color: var(--primary-blue);
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
-}
-
-.session-radio input[value="KEMARAU"]:checked + .session-pill {
-  background: var(--primary-blue);
-  color: #ffffff;
-  border-color: var(--primary-blue);
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
-}
-
+.session-radio input:checked + .session-pill,
+.session-radio input[value="KEMARAU"]:checked + .session-pill,
 .session-radio input[value="PENGHUJAN"]:checked + .session-pill {
-  background: #0284c7;
+  background: var(--primary-navy);
   color: #ffffff;
-  border-color: #0284c7;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+  border-color: var(--primary-navy);
+  box-shadow: none;
 }
 
 .parameters-input-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 
 .param-box {
   background: #f8fafc;
-  border: 2px solid var(--border-light);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .param-box:focus-within {
-  border-color: var(--primary-blue);
+  border-color: var(--primary-navy);
   background: #ffffff;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+  box-shadow: none;
 }
 
 .param-title-wrap {
@@ -189,8 +179,8 @@
 
 .param-badge-name {
   font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--primary-navy);
+  font-weight: 700;
+  color: var(--text-dark);
 }
 
 .param-unit {
@@ -205,39 +195,38 @@
 
 .number-input-huge {
   width: 100%;
-  font-size: 2.2rem;
-  font-weight: 850;
+  font-size: 2rem;
+  font-weight: 800;
   text-align: center;
   padding: 10px 8px;
-  border: 2px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: #ffffff;
-  color: var(--primary-navy);
-  outline: none;
-  letter-spacing: 1px;
+  color: var(--text-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 .number-input-huge:focus {
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+  border-color: var(--primary-navy);
+  box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
 }
 
 .param-guide {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 500;
   margin-top: 6px;
   padding-top: 8px;
-  border-top: 1px dashed #e2e8f0;
-  color: var(--primary-navy);
+  border-top: 1px solid var(--border-light);
+  color: var(--text-muted);
 }
 
 .guide-safe,
 .guide-warn,
 .guide-danger {
-  color: var(--primary-navy);
+  color: var(--text-muted);
 }
 
 textarea {
