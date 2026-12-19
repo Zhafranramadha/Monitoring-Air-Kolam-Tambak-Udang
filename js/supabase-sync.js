@@ -970,10 +970,7 @@ async function syncAllWithSupabase(force = false) {
           const uniqueMeasKey = `${pondKey}__${rmDate}__${rmTime}__${rmPh}__${rmTemp}__${rmDo}`;
 
           if (seenMeasKeys.has(uniqueMeasKey)) {
-            // Ini baris duplikat persis di database Supabase (klik ganda identik): segera bersihkan baris redundan ini dari cloud
-            try {
-              await sb.from("pengukuran").delete().eq("id", rm.id).catch?.(() => {});
-            } catch (eDelM) {}
+            continue;
           } else {
             seenMeasKeys.add(uniqueMeasKey);
             validRemote.push(rm);
