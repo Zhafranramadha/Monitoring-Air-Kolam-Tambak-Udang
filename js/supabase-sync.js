@@ -817,24 +817,15 @@ async function syncAllWithSupabase(force = false) {
     if (active && active.username) {
       const cleanUser = active.username.trim().toLowerCase();
 
-      // Ponds (Ambil data petak kolam milik seluruh anggota tambak yang sama)
+      // Ponds (Ambil data petak kolam milik seluruh anggota tambak secara paralel agar cepat)
       const farmUsers = getFarmUsernames(cleanUser);
-      let allRemotePonds = [];
-      for (const fu of farmUsers) {
-        let rPonds = null;
-        let pErr = null;
+      const pondResults = await Promise.all(farmUsers.map(async fu => {
         const resKolam = await sb.from("kolam").select("*").ilike("username", fu).order("id", { ascending: true });
-        if (!resKolam.error && Array.isArray(resKolam.data)) {
-          rPonds = resKolam.data;
-        } else {
-          const resPonds = await sb.from("ponds").select("*").ilike("username", fu).order("id", { ascending: true });
-          rPonds = resPonds.data;
-          pErr = resPonds.error;
-        }
-        if (!pErr && Array.isArray(rPonds)) {
-          allRemotePonds.push(...rPonds);
-        }
-      }
+        if (!resKolam.error && Array.isArray(resKolam.data)) return resKolam.data;
+        const resPonds = await sb.from("ponds").select("*").ilike("username", fu).order("id", { ascending: true });
+        return (!resPonds.error && Array.isArray(resPonds.data)) ? resPonds.data : [];
+      }));
+      const allRemotePonds = pondResults.flat();
       const remotePonds = allRemotePonds;
       if (Array.isArray(remotePonds)) {
         let localPonds = getStorePonds(cleanUser);
@@ -911,23 +902,14 @@ async function syncAllWithSupabase(force = false) {
         }
       }
 
-      // Measurements (Ambil data pengukuran milik seluruh anggota tambak yang sama)
-      let allRemoteMeas = [];
-      for (const fu of farmUsers) {
-        let rMeas = null;
-        let mErr = null;
+      // Measurements (Ambil data pengukuran milik seluruh anggota tambak secara paralel agar cepat)
+      const measResults = await Promise.all(farmUsers.map(async fu => {
         const resPengukuran = await sb.from("pengukuran").select("*").ilike("username", fu).order("id", { ascending: true });
-        if (!resPengukuran.error && Array.isArray(resPengukuran.data)) {
-          rMeas = resPengukuran.data;
-        } else {
-          const resMeas = await sb.from("measurements").select("*").ilike("username", fu).order("id", { ascending: true });
-          rMeas = resMeas.data;
-          mErr = resMeas.error;
-        }
-        if (!mErr && Array.isArray(rMeas)) {
-          allRemoteMeas.push(...rMeas);
-        }
-      }
+        if (!resPengukuran.error && Array.isArray(resPengukuran.data)) return resPengukuran.data;
+        const resMeas = await sb.from("measurements").select("*").ilike("username", fu).order("id", { ascending: true });
+        return (!resMeas.error && Array.isArray(resMeas.data)) ? resMeas.data : [];
+      }));
+      let allRemoteMeas = measResults.flat();
 
       // Khusus Akun Pemilik Tambak:
       // Ambil seluruh data pengukuran dari database Supabase yang cocok dengan petak-petak kolam tambak
@@ -1184,12 +1166,27 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", () => {
     syncAllWithSupabase(true).catch(() => {});
   });
+  window.addEventListener("focus", () => {
+    if (typeof getCurrentUser === "function" && getCurrentUser()) {
+      syncAllWithSupabase(false).catch(() => {});
+    }
+  });
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        syncAllWithSupabase(false).catch(() => {});
+        syncAllWithSupabase(true).catch(() => {});
       }
     });
+  }
+  // Auto-sync berkala setiap 15 detik saat tab aktif agar data lintas perangkat otomatis muncul tanpa refresh manual
+  if (typeof setInterval === "function") {
+    setInterval(() => {
+      const isVisible = typeof document === "undefined" || document.visibilityState === "visible";
+      const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      if (isVisible && isOnline && typeof getCurrentUser === "function" && getCurrentUser()) {
+        syncAllWithSupabase(false).catch(() => {});
+      }
+    }, 15000);
   }
 }
 

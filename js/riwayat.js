@@ -114,8 +114,7 @@ function initRiwayat() {
 
   const triggerSync = () => {
     if (typeof syncAllWithSupabase === "function") {
-      const localEmpty = getStorePonds().length === 0 || getStoreMeasurements().length === 0;
-      syncAllWithSupabase(localEmpty).catch(() => {});
+      syncAllWithSupabase(true).catch(() => {});
     }
   };
   window.addEventListener("tg:sync-ready", triggerSync);

@@ -20,11 +20,10 @@ function initDashboard() {
     loadDashboardView();
   });
 
-  // Sinkronkan langsung dengan cloud Supabase tanpa menunggu jeda agar data lintas perangkat segera tampil
+  // Sinkronkan langsung dengan cloud Supabase secara paksa saat halaman dibuka agar data lintas perangkat segera tampil
   const triggerSync = () => {
     if (typeof syncAllWithSupabase === "function") {
-      const localEmpty = getStorePonds().length === 0 || getStoreMeasurements().length === 0;
-      syncAllWithSupabase(localEmpty).catch(() => {});
+      syncAllWithSupabase(true).catch(() => {});
     }
   };
   window.addEventListener("tg:sync-ready", triggerSync);
