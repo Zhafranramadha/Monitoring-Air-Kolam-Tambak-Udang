@@ -147,143 +147,138 @@ function getUserStorageKey(type, targetUsername = null) {
   return `tg_${type}_${clean}`;
 }
 
+function readStorageJson(key, fallback = []) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function writeStorageJson(key, value) {
+  const payload = JSON.stringify(value);
+  try {
+    localStorage.setItem(key, payload);
+    sessionStorage.setItem(key, payload);
+  } catch (e) {}
+}
+
+function getOtherFarmMembers(targetUsername = null) {
+  const currentClean = targetUsername
+    ? String(targetUsername).trim().toLowerCase()
+    : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
+  return getFarmUsernames(targetUsername).filter(u => String(u).trim().toLowerCase() !== currentClean);
+}
+
+function extractDateTime(item) {
+  let dateStr = item.date || item.measurement_date || "";
+  let timeStr = item.time || item.measurement_time || "";
+  if ((!dateStr || !timeStr) && item.measured_at) {
+    const parts = String(item.measured_at).replace("T", " ").trim().split(" ");
+    if (!dateStr && parts[0]) dateStr = parts[0];
+    if (!timeStr && parts[1]) timeStr = parts[1].slice(0, 5);
+  }
+  if (timeStr && timeStr.length > 5) timeStr = timeStr.slice(0, 5);
+  return { dateStr, timeStr };
+}
+
+function syncLatestPondDoc(pondId, measurements, targetUsername = null) {
+  if (!pondId) return;
+  const pondMeas = measurements
+    .filter(m => String(m.pond_id) === String(pondId))
+    .sort((a, b) => compareMeasurementsByDay(a, b, false));
+  const latestDoc = pondMeas.length > 0 ? (pondMeas[0].doc_days || pondMeas[0].shrimp_age_days) : null;
+  if (latestDoc) updateStorePondDoc(pondId, latestDoc, targetUsername);
+}
+
 // ============================================================
 // MANAJEMEN TOMBSTONE (Mencegah Data Terhapus Bangkit Kembali)
 // ============================================================
 function getDeletedPonds(targetUsername = null) {
-  const key = getUserStorageKey("tombstones_ponds", targetUsername);
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  return readStorageJson(getUserStorageKey("tombstones_ponds", targetUsername), []);
 }
 
 function recordDeletedPond(pondId, pondName, targetUsername = null) {
   const key = getUserStorageKey("tombstones_ponds", targetUsername);
-  let list = getDeletedPonds(targetUsername);
-  const entry = {
+  const list = getDeletedPonds(targetUsername);
+  list.push({
     id: pondId !== undefined && pondId !== null ? String(pondId) : null,
     name: pondName ? String(pondName).trim().toLowerCase() : null,
     deleted_at: new Date().toISOString()
-  };
-  list.push(entry);
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  });
+  writeStorageJson(key, list);
 }
 
 function removeDeletedPondTombstone(pondName, targetUsername = null, pondId = null) {
   if (!pondName && pondId === null && pondId === undefined) return;
   const key = getUserStorageKey("tombstones_ponds", targetUsername);
-  let list = getDeletedPonds(targetUsername);
   const cleanName = pondName ? String(pondName).trim().toLowerCase() : null;
   const pIdStr = pondId !== undefined && pondId !== null ? String(pondId) : null;
-  list = list.filter(item => {
+  const list = getDeletedPonds(targetUsername).filter(item => {
     if (cleanName && item.name && String(item.name).trim().toLowerCase() === cleanName) return false;
     if (pIdStr && item.id && String(item.id) === pIdStr) return false;
     return true;
   });
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  writeStorageJson(key, list);
 }
 
 function isPondDeleted(pondId, pondName, targetUsername = null) {
   const list = getDeletedPonds(targetUsername);
-  if (!list || list.length === 0) return false;
+  if (!list.length) return false;
   const pIdStr = pondId !== undefined && pondId !== null ? String(pondId) : null;
   const pNameClean = pondName ? String(pondName).trim().toLowerCase() : null;
 
-  // Kolam TIDAK boleh dianggap terhapus jika kolam tersebut aktif di daftar kolam pengguna
-  const key = getUserStorageKey("ponds", targetUsername);
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const activePonds = JSON.parse(raw) || [];
-      const isActive = activePonds.some(p => {
-        if (!p) return false;
-        if (pIdStr && String(p.id) === pIdStr) return true;
-        if (pNameClean && p.name && String(p.name).trim().toLowerCase() === pNameClean) return true;
-        return false;
-      });
-      if (isActive) {
-        removeDeletedPondTombstone(pNameClean, targetUsername, pIdStr);
-        return false;
-      }
-    }
-  } catch (e) {}
-
-  return list.some(item => {
-    if (pIdStr && item.id && String(item.id) === pIdStr) return true;
-    if (pNameClean && item.name && String(item.name).trim().toLowerCase() === pNameClean) return true;
+  // Kolam aktif di daftar pengguna tidak boleh dianggap terhapus
+  const activePonds = readStorageJson(getUserStorageKey("ponds", targetUsername), []);
+  const isActive = activePonds.some(p => p && (
+    (pIdStr && String(p.id) === pIdStr) ||
+    (pNameClean && p.name && String(p.name).trim().toLowerCase() === pNameClean)
+  ));
+  if (isActive) {
+    removeDeletedPondTombstone(pNameClean, targetUsername, pIdStr);
     return false;
-  });
+  }
+
+  return list.some(item =>
+    (pIdStr && item.id && String(item.id) === pIdStr) ||
+    (pNameClean && item.name && String(item.name).trim().toLowerCase() === pNameClean)
+  );
 }
 
 function getDeletedMeasurements(targetUsername = null) {
-  const key = getUserStorageKey("tombstones_meas", targetUsername);
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  return readStorageJson(getUserStorageKey("tombstones_meas", targetUsername), []);
 }
 
 function recordDeletedMeasurement(item, targetUsername = null) {
   if (!item) return;
   const key = getUserStorageKey("tombstones_meas", targetUsername);
-  let list = getDeletedMeasurements(targetUsername);
-
-  let dateStr = item.date || item.measurement_date;
-  let timeStr = item.time || item.measurement_time;
-  if ((!dateStr || !timeStr) && item.measured_at) {
-    const parts = String(item.measured_at).replace("T", " ").trim().split(" ");
-    if (!dateStr && parts[0]) dateStr = parts[0];
-    if (!timeStr && parts[1]) timeStr = parts[1].slice(0, 5);
-  }
-  if (timeStr && timeStr.length > 5) timeStr = timeStr.slice(0, 5);
-
-  const entry = {
+  const list = getDeletedMeasurements(targetUsername);
+  const { dateStr, timeStr } = extractDateTime(item);
+  list.push({
     id: item.id !== undefined && item.id !== null ? String(item.id) : null,
     pond_id: item.pond_id !== undefined && item.pond_id !== null ? String(item.pond_id) : "",
     pond_name: item.pond_name ? String(item.pond_name).trim().toLowerCase() : "",
-    date: dateStr || "",
-    time: timeStr || "",
+    date: dateStr,
+    time: timeStr,
     doc: parseInt(item.doc_days || item.shrimp_age_days) || null,
-    session: String(item.session_period || (timeStr && timeStr.startsWith("17") ? "SORE" : "PAGI")).toUpperCase(),
+    session: String(item.session_period || (timeStr.startsWith("17") ? "SORE" : "PAGI")).toUpperCase(),
     deleted_at: new Date().toISOString()
-  };
-  list.push(entry);
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  });
+  writeStorageJson(key, list);
 }
 
 function removeDeletedMeasurementTombstone(item, targetUsername = null) {
   if (!item) return;
   const key = getUserStorageKey("tombstones_meas", targetUsername);
-  let list = getDeletedMeasurements(targetUsername);
-  if (!list || list.length === 0) return;
-
+  const current = getDeletedMeasurements(targetUsername);
+  if (!current.length) return;
   const mIdStr = item.id !== undefined && item.id !== null ? String(item.id) : null;
-  let dateStr = item.date || item.measurement_date;
-  let timeStr = item.time || item.measurement_time;
-  if ((!dateStr || !timeStr) && item.measured_at) {
-    const parts = String(item.measured_at).replace("T", " ").trim().split(" ");
-    if (!dateStr && parts[0]) dateStr = parts[0];
-    if (!timeStr && parts[1]) timeStr = parts[1].slice(0, 5);
-  }
-  if (timeStr && timeStr.length > 5) timeStr = timeStr.slice(0, 5);
+  const { dateStr, timeStr } = extractDateTime(item);
   const pName = item.pond_name ? String(item.pond_name).trim().toLowerCase() : "";
   const pId = item.pond_id !== undefined && item.pond_id !== null ? String(item.pond_id) : "";
 
-  list = list.filter(del => {
+  const list = current.filter(del => {
     if (mIdStr && del.id && String(del.id) === mIdStr) return false;
     if (dateStr && timeStr && del.date === dateStr && del.time === timeStr) {
       if (pName && del.pond_name && pName === del.pond_name) return false;
@@ -291,136 +286,51 @@ function removeDeletedMeasurementTombstone(item, targetUsername = null) {
     }
     return true;
   });
-
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  writeStorageJson(key, list);
 }
 
 function isMeasurementDeleted(item, targetUsername = null) {
   if (!item) return false;
-  const list = getDeletedMeasurements(targetUsername);
-  if (!list || list.length === 0) return false;
-
   const mIdStr = item.id !== undefined && item.id !== null ? String(item.id) : null;
   if (!mIdStr) return false;
-
-  // Hanya anggap terhapus jika ID spesifik tersebut tercatat dalam tombstone
-  return list.some(del => del.id && String(del.id) === mIdStr);
+  return getDeletedMeasurements(targetUsername).some(del => del.id && String(del.id) === mIdStr);
 }
 
 function getDeletedUsers() {
-  const key = "tg_tombstones_users";
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  return readStorageJson("tg_tombstones_users", []);
 }
 
 function recordDeletedUser(username) {
   if (!username) return;
-  const key = "tg_tombstones_users";
-  let list = getDeletedUsers();
+  const list = getDeletedUsers();
   const clean = String(username).trim().toLowerCase();
-  if (!list.includes(clean)) {
-    list.push(clean);
-  }
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  if (!list.includes(clean)) list.push(clean);
+  writeStorageJson("tg_tombstones_users", list);
 }
 
 function removeDeletedUserTombstone(username) {
   if (!username) return;
-  const key = "tg_tombstones_users";
-  let list = getDeletedUsers();
   const clean = String(username).trim().toLowerCase();
-  list = list.filter(u => u !== clean);
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {}
+  writeStorageJson("tg_tombstones_users", getDeletedUsers().filter(u => u !== clean));
 }
 
 function isUserDeleted(username) {
   if (!username) return false;
-  const list = getDeletedUsers();
-  if (!list || list.length === 0) return false;
-  const clean = String(username).trim().toLowerCase();
-  return list.includes(clean);
+  return getDeletedUsers().includes(String(username).trim().toLowerCase());
 }
 
-// Migrasi data legacy global ke akun yang bersangkutan (membersihkan kunci lama agar tidak mencemari akun baru)
+// Migrasi data legacy global ke isolasi per akun
 function migrateLegacyDataToUserIsolation() {
   try {
-    // Bersihkan legacy global agar akun baru dan aktif 100% mandiri
     localStorage.removeItem("tg_ponds");
     localStorage.removeItem("tg_measurements");
     sessionStorage.removeItem("tg_ponds");
     sessionStorage.removeItem("tg_measurements");
-  } catch (e) {
-    console.error("Migration error:", e);
-  }
-}
-
-// Bersihkan akun demo ("teknisi" & "pemilik") dari seluruh penyimpanan lokal dan cloud
-function purgeDemoAccounts() {
-  const demoUsernames = ["teknisi", "pemilik"];
-  let users = [];
-  try {
-    const raw = localStorage.getItem("tg_users") || sessionStorage.getItem("tg_users");
-    if (raw) users = JSON.parse(raw);
-  } catch (e) {}
-
-  if (Array.isArray(users)) {
-    const originalLen = users.length;
-    users = users.filter(u => {
-      if (!u || !u.username) return false;
-      const uClean = String(u.username).trim().toLowerCase();
-      return !demoUsernames.includes(uClean);
-    });
-    if (users.length !== originalLen) {
-      saveStoreUsers(users);
-    }
-  }
-
-  // Rekam ke tombstone dan bersihkan storage lokal
-  demoUsernames.forEach(du => {
-    recordDeletedUser(du);
-    localStorage.removeItem(`tg_ponds_${du}`);
-    localStorage.removeItem(`tg_measurements_${du}`);
-    localStorage.removeItem(`tg_tombstones_ponds_${du}`);
-    localStorage.removeItem(`tg_tombstones_meas_${du}`);
-    try {
-      sessionStorage.removeItem(`tg_ponds_${du}`);
-      sessionStorage.removeItem(`tg_measurements_${du}`);
-      sessionStorage.removeItem(`tg_tombstones_ponds_${du}`);
-      sessionStorage.removeItem(`tg_tombstones_meas_${du}`);
-    } catch (e) {}
-
-    // Hapus dari cloud Supabase jika ada
-    if (typeof deleteUserFromSupabase === "function") {
-      deleteUserFromSupabase(du).catch(() => {});
-    }
-  });
-
-  // Jika akun aktif kebetulan adalah akun demo yang dihapus, bersihkan sesi aktif
-  try {
-    const active = JSON.parse(localStorage.getItem("tg_active_user") || "null");
-    if (active && active.username && demoUsernames.includes(active.username.toLowerCase().trim())) {
-      localStorage.removeItem("tg_active_user");
-      sessionStorage.removeItem("tg_active_user");
-    }
   } catch (e) {}
 }
 
 // Inisialisasi awal LocalStorage
 function initStore() {
-  purgeDemoAccounts();
   if (!localStorage.getItem("tg_users")) {
     saveStoreUsers(DEFAULT_USERS);
   }
@@ -660,11 +570,7 @@ function getStorePonds(targetUsername = null) {
 }
 
 function saveStorePonds(ponds, targetUsername = null) {
-  const key = getUserStorageKey("ponds", targetUsername);
-  localStorage.setItem(key, JSON.stringify(ponds));
-  try {
-    sessionStorage.setItem(key, JSON.stringify(ponds));
-  } catch (e) {}
+  writeStorageJson(getUserStorageKey("ponds", targetUsername), ponds);
 }
 
 function addStorePond(pondData, targetUsername = null) {
@@ -674,51 +580,34 @@ function addStorePond(pondData, targetUsername = null) {
     return { success: false, error: "Nama petak kolam wajib diisi!" };
   }
 
-  // Jika nama kolam ini pernah tercatat di tombstone, bersihkan terlebih dahulu sebelum membaca daftar kolam
-  if (cleanUser) {
-    removeDeletedPondTombstone(name, cleanUser);
-  }
+  if (cleanUser) removeDeletedPondTombstone(name, cleanUser);
 
   const ponds = getStorePonds(cleanUser);
-
-  // Cegah pembuatan petak kolam duplikat dengan nama yang sama PADA AKUN YANG SAMA
   const existingPond = ponds.find(p => p.name.trim().toLowerCase() === name.toLowerCase());
   if (existingPond) {
-    console.log("Petak kolam dengan nama ini sudah ada, menggunakan data yang ada:", existingPond.name);
     return { success: true, pond: existingPond, alreadyExists: true };
   }
 
-  // Bersihkan kembali dari daftar tombstone jika nama kolam pernah dihapus sebelumnya
-  if (cleanUser) {
-    removeDeletedPondTombstone(name, cleanUser);
-  }
-
+  const parsedArea = parseFloat(pondData.area_m2);
   const newPond = {
     id: Date.now(),
     code: pondData.code && pondData.code.trim() ? pondData.code.trim().toUpperCase() : `KOLAM-${ponds.length + 1}`,
     name: name,
-    area_m2: (pondData.area_m2 !== undefined && pondData.area_m2 !== "" && !isNaN(parseFloat(pondData.area_m2))) ? parseFloat(pondData.area_m2) : (pondData.area_m2 ? parseFloat(pondData.area_m2) : 0),
+    area_m2: !isNaN(parsedArea) ? parsedArea : 0,
     shrimp_age_days: parseInt(pondData.shrimp_age_days) || 1,
     created_at: new Date().toISOString()
   };
 
   ponds.push(newPond);
   saveStorePonds(ponds, cleanUser);
-  const farmUsers = getFarmUsernames(cleanUser);
-  for (const fu of farmUsers) {
-    if (fu !== cleanUser) {
-      const uPonds = getStorePonds(fu);
-      const exists = uPonds.some(p => p.name.trim().toLowerCase() === name.toLowerCase());
-      if (!exists) {
-        uPonds.push({ ...newPond });
-        saveStorePonds(uPonds, fu);
-      }
+  for (const fu of getOtherFarmMembers(cleanUser)) {
+    const uPonds = getStorePonds(fu);
+    if (!uPonds.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) {
+      uPonds.push({ ...newPond });
+      saveStorePonds(uPonds, fu);
     }
   }
-  let syncPromise = null;
-  if (typeof syncPondToSupabase === "function") {
-    syncPromise = syncPondToSupabase(newPond, cleanUser);
-  }
+  const syncPromise = typeof syncPondToSupabase === "function" ? syncPondToSupabase(newPond, cleanUser) : null;
   return { success: true, pond: newPond, syncPromise };
 }
 
@@ -811,30 +700,25 @@ async function deleteStorePond(pondId, targetUsername = null) {
   removedMeasurements.forEach(m => recordDeletedMeasurement(m, targetUsername));
 
   // Sebarkan penghapusan ke seluruh anggota tambak yang sama
-  const farmUsers = getFarmUsernames(targetUsername);
-  const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-  for (const fu of farmUsers) {
-    if (fu !== currentClean) {
-      let uPonds = getStorePonds(fu).filter(p => String(p.id) !== targetIdStr && p.id !== targetIdNum && (!pondName || p.name.toLowerCase() !== pondName.toLowerCase()));
-      saveStorePonds(uPonds, fu);
-      let uMeas = getStoreMeasurements(fu).filter(m => {
-        const mPId = String(m.pond_id !== undefined && m.pond_id !== null ? m.pond_id : "");
-        const mName = String(m.pond_name || "").trim().toLowerCase();
-        return mPId !== targetIdStr && (!cleanName || mName !== cleanName);
-      });
-      saveStoreMeasurementList(uMeas, fu);
-      recordDeletedPond(pondId, pondName, fu);
-      removedMeasurements.forEach(m => recordDeletedMeasurement(m, fu));
-    }
+  const otherMembers = getOtherFarmMembers(targetUsername);
+  for (const fu of otherMembers) {
+    let uPonds = getStorePonds(fu).filter(p => String(p.id) !== targetIdStr && p.id !== targetIdNum && (!pondName || p.name.toLowerCase() !== pondName.toLowerCase()));
+    saveStorePonds(uPonds, fu);
+    let uMeas = getStoreMeasurements(fu).filter(m => {
+      const mPId = String(m.pond_id !== undefined && m.pond_id !== null ? m.pond_id : "");
+      const mName = String(m.pond_name || "").trim().toLowerCase();
+      return mPId !== targetIdStr && (!cleanName || mName !== cleanName);
+    });
+    saveStoreMeasurementList(uMeas, fu);
+    recordDeletedPond(pondId, pondName, fu);
+    removedMeasurements.forEach(m => recordDeletedMeasurement(m, fu));
   }
 
   // Hapus permanen dari Supabase Cloud (tabel ponds DAN tabel measurements)
   if (typeof deletePondFromSupabase === "function") {
     await deletePondFromSupabase(pondId, pondName, targetUsername);
-    for (const fu of farmUsers) {
-      if (fu !== currentClean) {
-        await deletePondFromSupabase(pondId, pondName, fu);
-      }
+    for (const fu of otherMembers) {
+      await deletePondFromSupabase(pondId, pondName, fu);
     }
   }
 
@@ -857,18 +741,13 @@ function updateStorePondDoc(pondId, docDays, targetUsername = null) {
   ponds[index].updated_at = new Date().toISOString();
   saveStorePonds(ponds, targetUsername);
 
-  // Perbarui juga ke seluruh anggota tambak
-  const farmUsers = getFarmUsernames(targetUsername);
-  const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-  for (const fu of farmUsers) {
-    if (fu !== currentClean) {
-      const uPonds = getStorePonds(fu);
-      const uIdx = uPonds.findIndex(p => p.id === idNum || String(p.id) === idStr || (ponds[index].code && p.code && p.code.toUpperCase() === ponds[index].code.toUpperCase()) || (ponds[index].name && p.name && p.name.toLowerCase() === ponds[index].name.toLowerCase()));
-      if (uIdx !== -1) {
-        uPonds[uIdx].shrimp_age_days = age;
-        uPonds[uIdx].updated_at = ponds[index].updated_at;
-        saveStorePonds(uPonds, fu);
-      }
+  for (const fu of getOtherFarmMembers(targetUsername)) {
+    const uPonds = getStorePonds(fu);
+    const uIdx = uPonds.findIndex(p => p.id === idNum || String(p.id) === idStr || (ponds[index].code && p.code && p.code.toUpperCase() === ponds[index].code.toUpperCase()) || (ponds[index].name && p.name && p.name.toLowerCase() === ponds[index].name.toLowerCase()));
+    if (uIdx !== -1) {
+      uPonds[uIdx].shrimp_age_days = age;
+      uPonds[uIdx].updated_at = ponds[index].updated_at;
+      saveStorePonds(uPonds, fu);
     }
   }
 
@@ -1078,49 +957,30 @@ function getStoreMeasurements(targetUsername = null) {
 
 function saveStoreMeasurementList(list, targetUsername = null) {
   const clean = deduplicateMeasurements(list, targetUsername);
-  const key = getUserStorageKey("measurements", targetUsername);
-  localStorage.setItem(key, JSON.stringify(clean));
-  try {
-    sessionStorage.setItem(key, JSON.stringify(clean));
-  } catch (e) {}
+  writeStorageJson(getUserStorageKey("measurements", targetUsername), clean);
 }
 
 async function saveStoreMeasurement(measurement, targetUsername = null) {
   let list = getStoreMeasurements(targetUsername);
 
-  if (!measurement.date && measurement.measured_at) {
-    measurement.date = String(measurement.measured_at).replace("T", " ").trim().split(" ")[0];
-  }
-  if (!measurement.time && measurement.measured_at) {
-    const parts = String(measurement.measured_at).replace("T", " ").trim().split(" ");
-    if (parts[1]) measurement.time = parts[1].slice(0, 5);
-  }
+  const { dateStr: dStr, timeStr: tStr } = extractDateTime(measurement);
+  if (!measurement.date && dStr) measurement.date = dStr;
+  if (!measurement.time && tStr) measurement.time = tStr;
 
   const pId = String(measurement.pond_id !== undefined && measurement.pond_id !== null ? measurement.pond_id : "");
   const pName = String(measurement.pond_name || "").trim().toLowerCase();
-  const dStr = measurement.date || "";
-  const tStr = measurement.time ? measurement.time.slice(0, 5) : "";
-  const session = String(measurement.session_period || (tStr.startsWith("17") ? "SORE" : "PAGI")).toUpperCase();
-  const doc = parseInt(measurement.doc_days || measurement.shrimp_age_days) || 1;
-
   const ph = parseFloat(measurement.ph_val) || 0;
   const temp = parseFloat(measurement.temp_val) || 0;
   const doVal = parseFloat(measurement.do_val) || 0;
 
-  // Bersihkan dari daftar tombstone jika ada sisa penghapusan sebelumnya
   removeDeletedMeasurementTombstone(measurement, targetUsername);
 
   // Pastikan parameter evaluasi dan SOP terisi lengkap sebelum disimpan
   if (!measurement.action_aeration || !measurement.action_feeding || !measurement.action_treatment || !measurement.early_warning) {
     const evalRes = evaluateWaterQuality(ph, temp, doVal, measurement.season || "PENGHUJAN");
-    if (!measurement.status_category) measurement.status_category = evalRes.status_category;
-    if (!measurement.ph_status) measurement.ph_status = evalRes.ph_status;
-    if (!measurement.temp_status) measurement.temp_status = evalRes.temp_status;
-    if (!measurement.do_status) measurement.do_status = evalRes.do_status;
-    if (!measurement.early_warning) measurement.early_warning = evalRes.early_warning;
-    if (!measurement.action_aeration) measurement.action_aeration = evalRes.action_aeration;
-    if (!measurement.action_feeding) measurement.action_feeding = evalRes.action_feeding;
-    if (!measurement.action_treatment) measurement.action_treatment = evalRes.action_treatment;
+    ["status_category", "ph_status", "temp_status", "do_status", "early_warning", "action_aeration", "action_feeding", "action_treatment"].forEach(k => {
+      if (!measurement[k]) measurement[k] = evalRes[k];
+    });
   }
 
   // Cek duplikasi persis: hanya tolak jika ID sama atau seluruh parameter, waktu, dan kolam identik (klik ganda)
@@ -1128,17 +988,13 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
     if (existing.id && measurement.id && String(existing.id) === String(measurement.id)) return true;
     const existingPId = String(existing.pond_id !== undefined && existing.pond_id !== null ? existing.pond_id : "");
     const existingPName = String(existing.pond_name || "").trim().toLowerCase();
-    const existingDate = existing.date || (existing.measured_at ? String(existing.measured_at).split(" ")[0] : "");
-    const existingTime = existing.time ? existing.time.slice(0, 5) : "";
-    const existingPh = parseFloat(existing.ph_val) || 0;
-    const existingTemp = parseFloat(existing.temp_val) || 0;
-    const existingDo = parseFloat(existing.do_val) || 0;
-
+    const { dateStr: existingDate, timeStr: existingTime } = extractDateTime(existing);
     const samePond = (pId && existingPId && pId === existingPId) || (pName && existingPName && pName === existingPName);
     const sameDate = dStr && existingDate && dStr === existingDate;
     const sameTime = tStr && existingTime && tStr === existingTime;
-    const sameValues = Math.abs(ph - existingPh) < 0.001 && Math.abs(temp - existingTemp) < 0.001 && Math.abs(doVal - existingDo) < 0.001;
-
+    const sameValues = Math.abs(ph - (parseFloat(existing.ph_val) || 0)) < 0.001 &&
+      Math.abs(temp - (parseFloat(existing.temp_val) || 0)) < 0.001 &&
+      Math.abs(doVal - (parseFloat(existing.do_val) || 0)) < 0.001;
     return samePond && sameDate && sameTime && sameValues;
   });
 
@@ -1146,27 +1002,21 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
     list.unshift(measurement);
     saveStoreMeasurementList(list, targetUsername);
 
-    // Sinkronkan juga langsung ke penyimpanan lokal seluruh akun anggota tambak (termasuk Pemilik Tambak)
-    const farmUsers = getFarmUsernames(targetUsername);
-    for (const u of farmUsers) {
-      const uClean = String(u).trim().toLowerCase();
-      const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-      if (uClean !== currentClean) {
-        let uList = getStoreMeasurements(uClean);
-        const existingIdxInU = uList.findIndex(item => (
-          (item.id && measurement.id && String(item.id) === String(measurement.id)) ||
-          (matchMeasurementToPond(item, { id: measurement.pond_id, name: measurement.pond_name, code: measurement.pond_code }) &&
-           (item.date || item.measured_at?.slice(0, 10)) === (measurement.date || measurement.measured_at?.slice(0, 10)) &&
-           item.session_period === measurement.session_period)
-        ));
-        if (existingIdxInU !== -1) {
-          uList[existingIdxInU] = { ...uList[existingIdxInU], ...measurement };
-          saveStoreMeasurementList(uList, uClean);
-        } else {
-          uList.unshift({ ...measurement });
-          saveStoreMeasurementList(uList, uClean);
-        }
+    const otherMembers = getOtherFarmMembers(targetUsername);
+    for (const uClean of otherMembers) {
+      let uList = getStoreMeasurements(uClean);
+      const existingIdxInU = uList.findIndex(item => (
+        (item.id && measurement.id && String(item.id) === String(measurement.id)) ||
+        (matchMeasurementToPond(item, { id: measurement.pond_id, name: measurement.pond_name, code: measurement.pond_code }) &&
+         (item.date || item.measured_at?.slice(0, 10)) === (measurement.date || measurement.measured_at?.slice(0, 10)) &&
+         item.session_period === measurement.session_period)
+      ));
+      if (existingIdxInU !== -1) {
+        uList[existingIdxInU] = { ...uList[existingIdxInU], ...measurement };
+      } else {
+        uList.unshift({ ...measurement });
       }
+      saveStoreMeasurementList(uList, uClean);
     }
 
     // Sinkronisasi ke database cloud Supabase dengan timeout pengaman 6 detik agar jaringan seluler sempat mengirim data
@@ -1183,16 +1033,12 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
             freshList[idx].id = syncRes.id;
             saveStoreMeasurementList(freshList, targetUsername);
           }
-          // Perbarui ID Supabase juga di seluruh anggota tambak
-          for (const u of farmUsers) {
-            const uClean = String(u).trim().toLowerCase();
-            if (uClean !== (currentClean || "").toLowerCase()) {
-              const uList = getStoreMeasurements(uClean);
-              const uIdx = uList.findIndex(m => String(m.id) === String(measurement.id) || (m.measured_at && m.measured_at === measurement.measured_at));
-              if (uIdx !== -1) {
-                uList[uIdx].id = syncRes.id;
-                saveStoreMeasurementList(uList, uClean);
-              }
+          for (const uClean of otherMembers) {
+            const uList = getStoreMeasurements(uClean);
+            const uIdx = uList.findIndex(m => String(m.id) === String(measurement.id) || (m.measured_at && m.measured_at === measurement.measured_at));
+            if (uIdx !== -1) {
+              uList[uIdx].id = syncRes.id;
+              saveStoreMeasurementList(uList, uClean);
             }
           }
         }
@@ -1203,10 +1049,8 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
       }
     }
     return { success: true, id: measurement.id, measurement };
-  } else {
-    console.log("Pengukuran duplikat persis diabaikan di lokal:", existingDup.id);
-    return { success: true, id: existingDup.id, alreadyExists: true, measurement: existingDup };
   }
+  return { success: true, id: existingDup.id, alreadyExists: true, measurement: existingDup };
 }
 
 function getStoreMeasurementById(id, targetUsername = null) {
@@ -1231,39 +1075,21 @@ async function deleteStoreMeasurement(id, targetUsername = null) {
   recordDeletedMeasurement(item, targetUsername);
 
   // Sebarkan penghapusan ke seluruh anggota tambak yang sama
-  const farmUsers = getFarmUsernames(targetUsername);
-  const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-  for (const fu of farmUsers) {
-    if (fu !== currentClean) {
-      let uMeas = getStoreMeasurements(fu).filter(m => m.id !== targetId && String(m.id) !== String(id));
-      saveStoreMeasurementList(uMeas, fu);
-      recordDeletedMeasurement(item, fu);
-    }
+  const otherMembers = getOtherFarmMembers(targetUsername);
+  for (const fu of otherMembers) {
+    saveStoreMeasurementList(getStoreMeasurements(fu).filter(m => m.id !== targetId && String(m.id) !== String(id)), fu);
+    recordDeletedMeasurement(item, fu);
   }
 
-  // Hapus dari Supabase Cloud (berdasarkan ID dan fallback kunci komposit)
+  // Hapus dari Supabase Cloud
   if (typeof deleteMeasurementFromSupabase === "function") {
     await deleteMeasurementFromSupabase(item, targetUsername);
-    for (const fu of farmUsers) {
-      if (fu !== currentClean) {
-        await deleteMeasurementFromSupabase(item, fu);
-      }
+    for (const fu of otherMembers) {
+      await deleteMeasurementFromSupabase(item, fu);
     }
   }
 
-  // Sinkronkan DOC kolam dengan data pengukuran terbaru yang tersisa (jika ada)
-  if (pondId) {
-    const pondMeas = list
-      .filter(m => String(m.pond_id) === String(pondId))
-      .sort((a, b) => compareMeasurementsByDay(a, b, false));
-    if (pondMeas.length > 0) {
-      const latestDoc = pondMeas[0].doc_days || pondMeas[0].shrimp_age_days;
-      if (latestDoc) {
-        updateStorePondDoc(pondId, latestDoc, targetUsername);
-      }
-    }
-  }
-
+  syncLatestPondDoc(pondId, list, targetUsername);
   return { success: true };
 }
 
@@ -1318,38 +1144,20 @@ function updateStoreMeasurement(id, updatedData, targetUsername = null) {
   saveStoreMeasurementList(list, targetUsername);
 
   // Sebarkan perubahan ke seluruh anggota tambak yang sama
-  const farmUsers = getFarmUsernames(targetUsername);
-  const currentClean = targetUsername ? String(targetUsername).trim().toLowerCase() : (getCurrentUser() ? getCurrentUser().username.trim().toLowerCase() : null);
-  for (const fu of farmUsers) {
-    if (fu !== currentClean) {
-      let uList = getStoreMeasurements(fu);
-      const uIdx = uList.findIndex(m => m.id === targetId || String(m.id) === String(id));
-      if (uIdx !== -1) {
-        uList[uIdx] = { ...uList[uIdx], ...list[index] };
-        saveStoreMeasurementList(uList, fu);
-      }
+  for (const fu of getOtherFarmMembers(targetUsername)) {
+    const uList = getStoreMeasurements(fu);
+    const uIdx = uList.findIndex(m => m.id === targetId || String(m.id) === String(id));
+    if (uIdx !== -1) {
+      uList[uIdx] = { ...uList[uIdx], ...list[index] };
+      saveStoreMeasurementList(uList, fu);
     }
   }
 
-  // Sinkronkan perubahan ke Supabase Cloud (mode update)
   if (typeof syncMeasurementToSupabase === "function") {
     syncMeasurementToSupabase(list[index], targetUsername, true).catch(() => {});
   }
 
-  // Sinkronkan DOC kolam
-  const pondId = list[index].pond_id;
-  if (pondId) {
-    const pondMeas = list
-      .filter(m => String(m.pond_id) === String(pondId))
-      .sort((a, b) => compareMeasurementsByDay(a, b, false));
-    if (pondMeas.length > 0) {
-      const latestDoc = pondMeas[0].doc_days || pondMeas[0].shrimp_age_days;
-      if (latestDoc) {
-        updateStorePondDoc(pondId, latestDoc, targetUsername);
-      }
-    }
-  }
-
+  syncLatestPondDoc(list[index].pond_id, list, targetUsername);
   return { success: true, measurement: list[index] };
 }
 
