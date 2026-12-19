@@ -1075,6 +1075,19 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
     }
     return { success: true, id: measurement.id, measurement };
   }
+
+  // Meski sudah ada di cache lokal, tetap pastikan data tersebut benar-benar tersinkron ke Supabase Cloud
+  if (typeof syncMeasurementToSupabase === "function") {
+    try {
+      const syncPromise = syncMeasurementToSupabase(existingDup, targetUsername);
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 6000));
+      const syncRes = await Promise.race([syncPromise, timeoutPromise]);
+      if (syncRes && syncRes.id) {
+        existingDup.id = syncRes.id;
+        saveStoreMeasurementList(list, targetUsername);
+      }
+    } catch (eDupSync) {}
+  }
   return { success: true, id: existingDup.id, alreadyExists: true, measurement: existingDup };
 }
 
