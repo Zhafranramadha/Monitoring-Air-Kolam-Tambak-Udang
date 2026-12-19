@@ -223,7 +223,7 @@ function removeDeletedPondTombstone(pondName, targetUsername = null, pondId = nu
   writeStorageJson(key, list);
 }
 
-function isPondDeleted(pondId, pondName, targetUsername = null) {
+function isPondDeleted(pondId, pondName, targetUsername = null, itemCreatedAt = null) {
   const list = getDeletedPonds(targetUsername);
   if (!list.length) return false;
   const pIdStr = pondId !== undefined && pondId !== null ? String(pondId) : null;
@@ -240,10 +240,29 @@ function isPondDeleted(pondId, pondName, targetUsername = null) {
     return false;
   }
 
-  return list.some(item =>
-    (pIdStr && item.id && String(item.id) === pIdStr) ||
-    (pNameClean && item.name && String(item.name).trim().toLowerCase() === pNameClean)
-  );
+  const createdMs = itemCreatedAt ? new Date(itemCreatedAt).getTime() : NaN;
+  const hasCreatedMs = !isNaN(createdMs);
+  let foundStale = false;
+
+  const stillDeleted = list.some(item => {
+    const idMatch = Boolean(pIdStr && item.id && String(item.id) === pIdStr);
+    // Jangan anggap kolam baru ber-ID berbeda terhapus hanya karena namanya sama dengan kolam lama
+    const differentIds = Boolean(pIdStr && item.id && String(item.id) !== pIdStr);
+    const nameMatch = !differentIds && Boolean(pNameClean && item.name && String(item.name).trim().toLowerCase() === pNameClean);
+    if (!idMatch && !nameMatch) return false;
+
+    const delMs = item.deleted_at ? new Date(item.deleted_at).getTime() : NaN;
+    if (hasCreatedMs && !isNaN(delMs) && createdMs > delMs) {
+      foundStale = true;
+      return false;
+    }
+    return true;
+  });
+
+  if (!stillDeleted && foundStale) {
+    removeDeletedPondTombstone(pNameClean, targetUsername, pIdStr);
+  }
+  return stillDeleted;
 }
 
 function getDeletedMeasurements(targetUsername = null) {
@@ -293,7 +312,13 @@ function isMeasurementDeleted(item, targetUsername = null) {
   if (!item) return false;
   const mIdStr = item.id !== undefined && item.id !== null ? String(item.id) : null;
   if (!mIdStr) return false;
-  return getDeletedMeasurements(targetUsername).some(del => del.id && String(del.id) === mIdStr);
+  const createdMs = item.created_at ? new Date(item.created_at).getTime() : NaN;
+  return getDeletedMeasurements(targetUsername).some(del => {
+    if (!del.id || String(del.id) !== mIdStr) return false;
+    const delMs = del.deleted_at ? new Date(del.deleted_at).getTime() : NaN;
+    if (!isNaN(createdMs) && !isNaN(delMs) && createdMs > delMs) return false;
+    return true;
+  });
 }
 
 function getDeletedUsers() {

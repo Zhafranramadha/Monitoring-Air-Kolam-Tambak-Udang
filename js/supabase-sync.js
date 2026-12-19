@@ -838,22 +838,17 @@ async function syncAllWithSupabase(force = false) {
           hasChanges = true;
         }
 
-        // 2. Periksa remote ponds: Jika ada kolam di Supabase yang sudah dihapus oleh user (tombstone), hapus dari Supabase!
+        // 2. Periksa remote ponds: jangan pernah menghapus data cloud yang lebih baru dari tombstone lokal
         const seenPondNames = new Set();
         const validRemotePonds = [];
         for (const rp of remotePonds) {
           const cleanName = String(rp.name || "").trim().toLowerCase();
-          if (isPondDeleted(rp.id, rp.name, cleanUser)) {
-            // Kolam ini telah dihapus oleh pengguna: hapus permanen dari Supabase dan jangan masukkan ke dashboard
-            await deletePondFromSupabase(rp.id, rp.name, cleanUser);
+          if (isPondDeleted(rp.id, rp.name, cleanUser, rp.created_at)) {
             continue;
           }
 
           if (seenPondNames.has(cleanName)) {
-            // Kolam duplikat di database cloud: hapus baris duplikat redundan ini dari Supabase
-            try {
-              await sb.from("kolam").delete().eq("id", rp.id).catch?.(() => {});
-            } catch (eDelP) {}
+            continue;
           } else {
             seenPondNames.add(cleanName);
             validRemotePonds.push(rp);
@@ -863,7 +858,7 @@ async function syncAllWithSupabase(force = false) {
         // 3. Masukkan kolam dari cloud yang valid ke lokal (HANYA JIKA TIDAK DIHAPUS)
         let pondsChanged = false;
         for (const rp of validRemotePonds) {
-          if (isPondDeleted(rp.id, rp.name, cleanUser)) continue;
+          if (isPondDeleted(rp.id, rp.name, cleanUser, rp.created_at)) continue;
           const exists = localPonds.some(lp => lp.name.trim().toLowerCase() === rp.name.trim().toLowerCase() || String(lp.id) === String(rp.id));
           if (!exists) {
             localPonds.push({
@@ -963,9 +958,8 @@ async function syncAllWithSupabase(force = false) {
           const pondKey = rmPondName || rmPondId;
           const rmDoc = parseInt(rm.shrimp_age_days || rm.doc_days) || 1;
 
-          // Hapus dari cloud jika kolam atau pengukuran ini sudah dihapus
-          if (isPondDeleted(rmPondId, rmPondName, cleanUser) || isMeasurementDeleted(rm, cleanUser)) {
-            await deleteMeasurementFromSupabase(rm, cleanUser);
+          // Jangan pernah menghapus pengukuran baru dari cloud akibat tombstone lokal usang di perangkat lain
+          if (isPondDeleted(rmPondId, rmPondName, cleanUser, rm.created_at) || isMeasurementDeleted(rm, cleanUser)) {
             continue;
           }
 
@@ -993,7 +987,7 @@ async function syncAllWithSupabase(force = false) {
         })), cleanUser);
 
         cleanRemote.forEach(rm => {
-          if (isPondDeleted(rm.pond_id, rm.pond_name, cleanUser) || isMeasurementDeleted(rm, cleanUser)) return;
+          if (isPondDeleted(rm.pond_id, rm.pond_name, cleanUser, rm.created_at) || isMeasurementDeleted(rm, cleanUser)) return;
           const rmDate = rm.measurement_date || rm.date;
           const rmTime = rm.measurement_time ? rm.measurement_time.slice(0, 5) : (rm.time || "06:00");
           const rmSession = String(rm.session_period || (rmTime.startsWith("17") ? "SORE" : "PAGI")).toUpperCase();
