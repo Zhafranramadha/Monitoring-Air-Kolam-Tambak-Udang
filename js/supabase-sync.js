@@ -827,8 +827,8 @@ async function syncAllWithSupabase(force = false) {
       }));
       const allRemotePonds = pondResults.flat();
       const remotePonds = allRemotePonds;
+      let localPonds = getStorePonds(cleanUser);
       if (Array.isArray(remotePonds)) {
-        let localPonds = getStorePonds(cleanUser);
 
         // 1. Bersihkan kolam lokal yang ada di tombstone
         const initLocalLen = localPonds.length;
