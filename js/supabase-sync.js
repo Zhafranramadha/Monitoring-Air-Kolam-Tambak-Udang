@@ -1089,7 +1089,7 @@ async function syncAllWithSupabase(force = false) {
 
         // 2. Pastikan seluruh data pengukuran lokal yang belum ada di database cloud langsung disinkronkan
         for (const lm of localMeas) {
-          if (isPondDeleted(lm.pond_id, lm.pond_name, cleanUser) || isMeasurementDeleted(lm, cleanUser)) continue;
+          if (isPondDeleted(lm.pond_id, lm.pond_name, cleanUser, lm.created_at || lm.measured_at) || isMeasurementDeleted(lm, cleanUser)) continue;
           const lmDate = lm.date || (lm.measured_at ? String(lm.measured_at).replace("T", " ").trim().split(" ")[0] : "");
           const lmTime = lm.time ? lm.time.slice(0, 5) : (lm.measured_at ? String(lm.measured_at).replace("T", " ").trim().split(" ")[1]?.slice(0, 5) : "");
           const lmPondId = String(lm.pond_id !== undefined && lm.pond_id !== null ? lm.pond_id : "");

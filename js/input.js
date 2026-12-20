@@ -426,6 +426,7 @@ async function handleSubmit(e) {
     action_treatment: evalResult.action_treatment,
     notes: notes,
     action_taken: 0,
+    created_at: now.toISOString(),
     operator_name: user ? `${user.name} (${typeof formatUserRole === "function" ? formatUserRole(user.role) : (user.role || "Teknisi Lapangan")})` : "Teknisi Lapangan"
   };
 

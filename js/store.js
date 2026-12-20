@@ -1044,11 +1044,11 @@ async function saveStoreMeasurement(measurement, targetUsername = null) {
       saveStoreMeasurementList(uList, uClean);
     }
 
-    // Sinkronisasi ke database cloud Supabase dengan timeout pengaman 6 detik agar jaringan seluler sempat mengirim data
+    // Sinkronisasi ke database cloud Supabase dengan timeout pengaman 10 detik agar jaringan seluler sempat mengirim data
     try {
       if (typeof syncMeasurementToSupabase === "function") {
         const syncPromise = syncMeasurementToSupabase(measurement, targetUsername);
-        const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 6000));
+        const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 10000));
         const syncRes = await Promise.race([syncPromise, timeoutPromise]);
         if (syncRes && syncRes.id) {
           measurement.id = syncRes.id;

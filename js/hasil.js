@@ -12,7 +12,7 @@ function initHasilPage() {
   loadResultView();
 
   if (typeof syncAllWithSupabase === "function") {
-    syncAllWithSupabase(false).catch(() => {});
+    syncAllWithSupabase(true).catch(() => {});
   }
 }
 
@@ -95,6 +95,11 @@ async function loadResultView() {
     alert("Data pengukuran tidak ditemukan!");
     window.location.href = "dashboard.html";
     return;
+  }
+
+  // Jika rekaman ini masih memakai ID lokal (timestamp > 1e9), pastikan segera terkirim ke Supabase
+  if (Number(currentRecord.id) >= 1000000000 && typeof syncMeasurementToSupabase === "function") {
+    syncMeasurementToSupabase(currentRecord).catch(() => {});
   }
 
   displayResult(currentRecord);
