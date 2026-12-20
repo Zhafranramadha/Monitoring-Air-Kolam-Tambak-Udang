@@ -8,9 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Buat Akun Baru - TambakGuard</title>
   <meta name="description" content="Pendaftaran akun baru petambak udang pada sistem monitoring TambakGuard.">
- 
   <link rel="stylesheet" href="css/common.css?v=67">
-  <link rel="stylesheet" href="css/register.css?v=66">
+  <link rel="stylesheet" href="css/register.css?v=73">
   <link rel="stylesheet" href="css/responsive.css?v=67">
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
@@ -26,31 +25,24 @@
   <main class="register-section">
     <div class="register-card">
       <div class="register-header">
-        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">TambakGuard</h1>
-        <p class="register-sub" style="margin-top: 0;">Buat Akun Baru Petambak</p>
+        <p class="register-brand-label">TambakGuard</p>
+        <h1>Buat akun baru</h1>
+        <p class="register-sub">Mulai catat pH, suhu, dan oksigen kolam Anda.</p>
       </div>
 
       <form id="register-form" class="register-form">
-   
         <div class="form-group">
-          <label for="reg-name">Nama Lengkap Petambak *</label>
-          <div class="input-icon-wrap">
-            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <input type="text" id="reg-name" placeholder="Masukkan nama lengkap Anda" required autocomplete="name">
-          </div>
-        </div>
-
-   
-        <div class="form-group">
-          <label for="reg-username">Nama Pengguna (Username / ID Baru) *</label>
-          <div class="input-icon-wrap">
-            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <input type="text" id="reg-username" placeholder="Masukkan nama pengguna" required autocomplete="username">
-          </div>
+          <label for="reg-name">Nama lengkap</label>
+          <input type="text" id="reg-name" class="auth-input" required autocomplete="name">
         </div>
 
         <div class="form-group">
-          <label>Pilih Peran Tambak Anda *</label>
+          <label for="reg-username">Username</label>
+          <input type="text" id="reg-username" class="auth-input" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <span class="form-group-label">Peran Anda</span>
           <div class="role-radio-group">
             <label class="role-radio-card">
               <input type="radio" name="reg-role" value="teknisi" checked>
@@ -68,39 +60,27 @@
         </div>
 
         <div class="form-group hidden" id="group-farm-name">
-          <label for="reg-farm-name">Nama Tambak Anda *</label>
-          <div class="input-icon-wrap">
-            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <input type="text" id="reg-farm-name" placeholder="Masukkan nama tambak Anda" autocomplete="organization">
-          </div>
-          <span style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; display: block;">Kode unik tambak akan dibuat otomatis untuk dibagikan kepada teknisi Anda.</span>
+          <label for="reg-farm-name">Nama tambak</label>
+          <input type="text" id="reg-farm-name" class="auth-input" autocomplete="organization">
+          <span class="field-hint">Kode tambak dibuat otomatis untuk dibagikan ke teknisi.</span>
         </div>
 
-   
         <div class="form-group" id="group-farm-code">
-          <label for="reg-farm-code">Kode Tambak Pemilik *</label>
-          <div class="input-icon-wrap">
-            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <input type="text" id="reg-farm-code" placeholder="Masukkan kode tambak dari pemilik" style="text-transform: uppercase;">
-          </div>
-          <span style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; display: block;">Masukkan kode tambak yang diberikan oleh pemilik tambak Anda.</span>
+          <label for="reg-farm-code">Kode tambak</label>
+          <input type="text" id="reg-farm-code" class="auth-input" style="text-transform: uppercase;">
+          <span class="field-hint">Minta kode ini dari pemilik tambak Anda.</span>
         </div>
 
-  
-        <div class="form-group">
-          <label for="reg-password">Kata Sandi Baru *</label>
-          <div class="input-icon-wrap">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <input type="password" id="reg-password" placeholder="Minimal 4 karakter" required autocomplete="new-password">
+        <div class="password-row-2">
+          <div class="form-group">
+            <label for="reg-password">Kata sandi</label>
+            <input type="password" id="reg-password" class="auth-input" required autocomplete="new-password">
+            <span class="field-hint">Minimal 4 karakter.</span>
           </div>
-        </div>
 
-       
-        <div class="form-group">
-          <label for="reg-confirm-password">Konfirmasi Kata Sandi *</label>
-          <div class="input-icon-wrap">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <input type="password" id="reg-confirm-password" placeholder="Ulangi kata sandi" required autocomplete="new-password">
+          <div class="form-group">
+            <label for="reg-confirm-password">Ulangi kata sandi</label>
+            <input type="password" id="reg-confirm-password" class="auth-input" required autocomplete="new-password">
           </div>
         </div>
 
@@ -108,22 +88,19 @@
         <div id="register-success" class="register-alert-success hidden"></div>
 
         <button type="submit" id="btn-submit-register" class="btn-register-submit">
-          <span>Daftar Akun &amp; Lanjut ke Login</span>
+          <span>Buat akun</span>
         </button>
       </form>
 
       <div class="register-footer-nav">
-        <span>Sudah punya akun tambak?</span>
-        <a href="login.html?switch=1">Masuk di Halaman Login</a>
+        <span>Sudah punya akun?</span>
+        <a href="login.html?switch=1">Masuk</a>
       </div>
     </div>
   </main>
 
-
   <script src="js/supabase.min.js" defer></script>
   <script src="js/supabase-config.js?v=65" defer></script>
-
-
   <script src="js/water-rules.js?v=65" defer></script>
   <script src="js/supabase-sync.js?v=72" defer></script>
   <script src="js/store.js?v=71" defer></script>
