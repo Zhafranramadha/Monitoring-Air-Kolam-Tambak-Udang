@@ -1016,6 +1016,14 @@ async function syncAllWithSupabase(force = false) {
               localMeas[existingIdx].id = rm.id;
               hasChanges = true;
             }
+            if (rm.username && !localMeas[existingIdx].username) {
+              localMeas[existingIdx].username = String(rm.username).trim().toLowerCase();
+              hasChanges = true;
+            }
+            if (rm.operator_name && !localMeas[existingIdx].operator_name) {
+              localMeas[existingIdx].operator_name = rm.operator_name;
+              hasChanges = true;
+            }
             if (!localMeas[existingIdx].action_aeration || !localMeas[existingIdx].action_feeding || !localMeas[existingIdx].action_treatment || !localMeas[existingIdx].early_warning) {
               const evalRes = evaluateWaterQuality(
                 parseFloat(localMeas[existingIdx].ph_val) || parseFloat(rm.ph_val) || 0,
@@ -1038,6 +1046,7 @@ async function syncAllWithSupabase(force = false) {
             );
             localMeas.unshift({
               id: rm.id,
+              username: rm.username ? String(rm.username).trim().toLowerCase() : "",
               pond_id: rm.pond_id ? parseInt(rm.pond_id) || rm.pond_id : null,
               pond_name: rm.pond_name || "",
               measured_at: `${rmDate} ${rmTime}:00`,

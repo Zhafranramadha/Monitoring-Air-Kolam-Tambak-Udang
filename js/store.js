@@ -988,6 +988,12 @@ function saveStoreMeasurementList(list, targetUsername = null) {
 async function saveStoreMeasurement(measurement, targetUsername = null) {
   let list = getStoreMeasurements(targetUsername);
 
+  const activeUserForOwner = getCurrentUser();
+  if (!measurement.username) {
+    const ownerSlug = targetUsername || (activeUserForOwner ? activeUserForOwner.username : "");
+    if (ownerSlug) measurement.username = String(ownerSlug).trim().toLowerCase();
+  }
+
   const { dateStr: dStr, timeStr: tStr } = extractDateTime(measurement);
   if (!measurement.date && dStr) measurement.date = dStr;
   if (!measurement.time && tStr) measurement.time = tStr;
@@ -1254,6 +1260,26 @@ function isAdminUser(user = null) {
   return target.role.toLowerCase().includes("admin") || (target.username && target.username.toLowerCase() === "admin");
 }
 
+function isOwnerUser(user = null) {
+  const target = user || getCurrentUser();
+  if (!target) return false;
+  return formatUserRole(target.role) === "Pemilik Tambak";
+}
+
+function isMeasurementOwnedByUser(measurement, user = null) {
+  const target = user || getCurrentUser();
+  if (!measurement || !target) return false;
+  const targetUsername = String(target.username || "").trim().toLowerCase();
+  const measUsername = String(measurement.username || "").trim().toLowerCase();
+  if (measUsername) {
+    return measUsername === targetUsername;
+  }
+  const targetName = cleanUserName(target.name || "").trim().toLowerCase();
+  const measOp = cleanUserName(measurement.operator_name || "").trim().toLowerCase();
+  if (!measOp) return false;
+  return (targetName && measOp === targetName) || (targetUsername && measOp === targetUsername);
+}
+
 function requireAdmin() {
   const u = getCurrentUser();
   if (!u) {
@@ -1342,6 +1368,8 @@ if (typeof window !== "undefined") {
   window.requireAuth = requireAuth;
   window.logoutUser = logoutUser;
   window.formatUserRole = formatUserRole;
+  window.isOwnerUser = isOwnerUser;
+  window.isMeasurementOwnedByUser = isMeasurementOwnedByUser;
   window.deduplicateMeasurements = deduplicateMeasurements;
   window.isPondDeleted = isPondDeleted;
   window.isMeasurementDeleted = isMeasurementDeleted;

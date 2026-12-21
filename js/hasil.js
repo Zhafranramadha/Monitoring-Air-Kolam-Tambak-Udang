@@ -9,6 +9,11 @@ function initHasilPage() {
     return;
   }
   initNavbar("input");
+  if (user && typeof isOwnerUser === "function" && isOwnerUser(user)) {
+    document.querySelectorAll('a[href="input.html"]').forEach(el => {
+      el.style.display = "none";
+    });
+  }
   loadResultView();
 
   if (typeof syncAllWithSupabase === "function") {
@@ -53,6 +58,7 @@ async function loadResultView() {
 
           const formatted = {
             id: remoteRow.id,
+            username: remoteRow.username ? String(remoteRow.username).trim().toLowerCase() : "",
             pond_id: remoteRow.pond_id,
             pond_name: remoteRow.pond_name || "Petak Tambak",
             date: rDate,
@@ -281,6 +287,7 @@ function renderPondLogTable(pondId, currentMeasId) {
       ? `<span style="color:#059669; font-weight:800; font-size:0.75rem;">Sesi Ini</span>`
       : `<a href="hasil.html?id=${m.id}" style="color:#0284c7; font-weight:700; text-decoration:none;">Buka SOP →</a>`;
 
+    const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
     html += `
       <tr style="${rowStyle}">
         <td><span class="badge-doc" style="font-size:0.72rem; padding:2px 6px;">Hari ke-${mDoc}</span></td>
@@ -294,7 +301,7 @@ function renderPondLogTable(pondId, currentMeasId) {
         <td>
           <div style="display:flex; align-items:center; gap:4px;">
             ${noteTag}
-            <button type="button" class="btn-table-delete" style="padding:2px 6px; font-size:0.68rem;" title="Hapus Pengukuran Ini" onclick="handleDeleteMeasurementInResult('${m.id}', '${pondId}')">Hapus</button>
+            ${isOwner ? '' : `<button type="button" class="btn-table-delete" style="padding:2px 6px; font-size:0.68rem;" title="Hapus Pengukuran Ini" onclick="handleDeleteMeasurementInResult('${m.id}', '${pondId}')">Hapus</button>`}
           </div>
         </td>
       </tr>
@@ -310,6 +317,7 @@ function renderPondLogTable(pondId, currentMeasId) {
 }
 
 async function handleDeleteMeasurementInResult(measId, pondId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const m = getStoreMeasurementById(measId);
   const docText = m ? `Hari ke-${m.doc_days || m.shrimp_age_days || 1}` : "";
   const timeText = m ? formatDateTime(m.measured_at) : "";

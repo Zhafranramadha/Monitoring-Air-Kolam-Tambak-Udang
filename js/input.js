@@ -11,6 +11,11 @@ function initInputPage() {
     window.location.href = "admin.html";
     return;
   }
+  if (user && typeof isOwnerUser === "function" && isOwnerUser(user)) {
+    alert("Mode Pengawasan Pemilik: Akun Pemilik Tambak hanya dapat memantau dan tidak dapat melakukan pencatatan.");
+    window.location.href = "dashboard.html";
+    return;
+  }
   initNavbar("input");
   setupForm();
 
@@ -290,6 +295,10 @@ async function handleSubmit(e) {
     e.preventDefault();
     e.stopPropagation();
   }
+  if (typeof isOwnerUser === "function" && isOwnerUser()) {
+    window.location.href = "dashboard.html";
+    return;
+  }
 
   if (isMeasurementSubmitting) return;
 
@@ -403,6 +412,7 @@ async function handleSubmit(e) {
 
   const newMeasurement = {
     id: Date.now(),
+    username: user ? user.username.trim().toLowerCase() : "",
     pond_id: pondId,
     pond_name: pondName,
     pond_code: pondCode,
@@ -525,6 +535,7 @@ function handleBackdropClick(e) {
 
 async function handlePondFormSubmit(e) {
   e.preventDefault();
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
 
   if (isPondFormSubmitting) return;
 

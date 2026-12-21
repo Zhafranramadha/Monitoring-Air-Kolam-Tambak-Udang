@@ -34,8 +34,19 @@ function loadDashboardView() {
   updateUserGreeting();
   updateDateInfo();
 
+  const currentUser = getCurrentUser();
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser(currentUser);
+  const quickActions = document.querySelector(".section-header-bar .quick-actions");
+  if (quickActions) {
+    quickActions.style.display = isOwner ? "none" : "flex";
+  }
+
   const ponds = getStorePonds();
-  const measurements = getStoreMeasurements();
+  const allMeasurements = getStoreMeasurements();
+  // Dashboard teknisi menampilkan hasil ukur akunnya sendiri; pemilik melihat semua teknisi satu farm_code
+  const measurements = (!isOwner && typeof isMeasurementOwnedByUser === "function")
+    ? allMeasurements.filter(m => isMeasurementOwnedByUser(m, currentUser))
+    : allMeasurements;
 
   let safeCount = 0;
   let warnCount = 0;
@@ -148,8 +159,18 @@ function updateDateInfo() {
 function renderPondsGrid(ponds) {
   const gridContainer = document.getElementById("ponds-card-grid");
   if (!gridContainer) return;
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
 
   if (ponds.length === 0) {
+    if (isOwner) {
+      gridContainer.innerHTML = `
+        <div class="empty-state-card">
+          <h3>Belum Ada Petak Tambak</h3>
+          <p>Belum ada petak tambak yang terdaftar pada unit tambak ini. Data petak kolam dan hasil pengukuran akan tampil otomatis setelah ditambahkan oleh Teknisi Lapangan.</p>
+        </div>
+      `;
+      return;
+    }
     gridContainer.innerHTML = `
       <div class="empty-state-card">
         <h3>Belum Ada Petak Tambak</h3>
@@ -206,10 +227,10 @@ function renderPondsGrid(ponds) {
           <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <h4 class="pond-name">${escapeHtml(pond.name)}</h4>
-              <div style="display: flex; gap: 4px;">
+              ${isOwner ? '' : `<div style="display: flex; gap: 4px;">
                 <button type="button" class="btn-edit-pond" title="Edit Kolam Ini" onclick="openEditPondModal('${pond.id}')">Edit</button>
                 <button type="button" class="btn-delete-pond" title="Hapus Kolam Ini" onclick="handleDeletePond('${pond.id}')">Hapus</button>
-              </div>
+              </div>`}
             </div>
             <span class="pond-meta">Kode: ${escapeHtml(pond.code || '-')} | Luas: ${areaText} | Umur Udang (DOC): ${ageText}</span>
           </div>
@@ -238,9 +259,9 @@ function renderPondsGrid(ponds) {
           <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 6px;" title="${timeStr}${sessionTag}">${timeStr}${sessionTag}</span>
           <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
             ${m ? `<button type="button" class="btn-card-action" style="color:#0284c7; font-weight:700; white-space:nowrap; cursor:pointer;" onclick="openPondActionLogModal('${pond.id}')">Lihat Log</button>` : ''}
-            <a href="input.html?pond=${pond.id}" class="btn-card-icon-add" title="Catat Kualitas Air" aria-label="Catat Kualitas Air">
+            ${isOwner ? '' : `<a href="input.html?pond=${pond.id}" class="btn-card-icon-add" title="Catat Kualitas Air" aria-label="Catat Kualitas Air">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-            </a>
+            </a>`}
           </div>
         </div>
       </div>
@@ -250,6 +271,7 @@ function renderPondsGrid(ponds) {
 
 // Modal Handlers (Tambah & Edit)
 function openAddPondModal() {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const modal = document.getElementById("modal-add-pond");
   if (!modal) return;
   document.getElementById("modal-pond-title").textContent = "+ Tambah Petak Kolam Baru";
@@ -264,6 +286,7 @@ function openAddPondModal() {
 }
 
 function openEditPondModal(pondId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const pond = getStorePondById(pondId);
   if (!pond) {
     alert("Data petak kolam tidak ditemukan!");
@@ -297,6 +320,7 @@ function handleBackdropClick(e) {
 
 async function handlePondFormSubmit(e) {
   e.preventDefault();
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
 
   if (isPondFormSubmitting) return;
 
@@ -368,6 +392,7 @@ async function handlePondFormSubmit(e) {
 }
 
 async function handleDeletePond(pondId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const user = getCurrentUser();
   const cleanUser = user ? user.username.trim().toLowerCase() : null;
   const pond = getStorePondById(pondId, cleanUser);
@@ -396,7 +421,12 @@ function openPondActionLogModal(pondId) {
     return;
   }
 
-  const allMeasurements = getStoreMeasurements();
+  const currentUser = getCurrentUser();
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser(currentUser);
+  const rawMeasurements = getStoreMeasurements();
+  const allMeasurements = (!isOwner && typeof isMeasurementOwnedByUser === "function")
+    ? rawMeasurements.filter(m => isMeasurementOwnedByUser(m, currentUser))
+    : rawMeasurements;
   const allPonds = getStorePonds();
   const pondMeasurements = allMeasurements.filter(m => {
     if (typeof matchMeasurementToPond === "function") {
@@ -430,8 +460,13 @@ function openPondActionLogModal(pondId) {
     metaEl.innerHTML = `Kode: ${escapeHtml(pond.code || '-')} | Luas: ${pond.area_m2} m² | Umur Udang Terkini: <strong style="color:var(--primary-blue);">DOC ${currentDoc} hari</strong> | Total: <strong>${sortedMeasurements.length} pencatatan</strong>`;
   }
   if (btnRecord) {
-    btnRecord.href = `input.html?pond=${pond.id}`;
-    btnRecord.textContent = "+ Catat Kualitas Air";
+    if (isOwner) {
+      btnRecord.style.display = "none";
+    } else {
+      btnRecord.style.display = "";
+      btnRecord.href = `input.html?pond=${pond.id}`;
+      btnRecord.textContent = "+ Catat Kualitas Air";
+    }
   }
 
   let html = "";
@@ -440,10 +475,10 @@ function openPondActionLogModal(pondId) {
     html += `
       <div style="background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 24px 16px; text-align: center; margin-bottom: 12px;">
         <strong style="color: var(--primary-navy);">Belum ada catatan pengukuran untuk ${escapeHtml(pond.name)}</strong>
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Lakukan pencatatan kualitas air pertama untuk mulai melihat histori dan log pengukuran.</p>
-        <a href="input.html?pond=${pond.id}" class="btn-action-primary btn-action-outline-green" style="display: inline-flex; margin-top: 10px; font-size: 0.84rem; padding: 8px 16px; text-decoration: none;">
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">${isOwner ? "Belum ada data pengukuran dari Teknisi Lapangan untuk petak kolam ini." : "Lakukan pencatatan kualitas air pertama untuk mulai melihat histori dan log pengukuran."}</p>
+        ${isOwner ? "" : `<a href="input.html?pond=${pond.id}" class="btn-action-primary btn-action-outline-green" style="display: inline-flex; margin-top: 10px; font-size: 0.84rem; padding: 8px 16px; text-decoration: none;">
           + Catat Kualitas Air Sekarang
-        </a>
+        </a>`}
       </div>
     `;
     bodyEl.innerHTML = html;
@@ -500,8 +535,8 @@ function openPondActionLogModal(pondId) {
           <td class="td-center">${statusBadge}</td>
           <td class="td-center">
             <div style="display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap;">
-              <button type="button" class="btn-table-edit" title="Edit Data Pengukuran Hari Ini" onclick="openEditMeasurementModal('${m.id}')">Edit</button>
-              <button type="button" class="btn-table-delete" title="Hapus Data Pengukuran Ini" onclick="handleDeleteMeasurement('${m.id}', '${pond.id}')">Hapus</button>
+              ${isOwner ? "" : `<button type="button" class="btn-table-edit" title="Edit Data Pengukuran Hari Ini" onclick="openEditMeasurementModal('${m.id}')">Edit</button>
+              <button type="button" class="btn-table-delete" title="Hapus Data Pengukuran Ini" onclick="handleDeleteMeasurement('${m.id}', '${pond.id}')">Hapus</button>`}
               <a href="hasil.html?id=${m.id}" class="btn-table-sop" title="Rincian Instruksi SOP">SOP →</a>
             </div>
           </td>
@@ -534,6 +569,7 @@ function handleActionLogBackdropClick(event) {
 // LOGIKA EDIT & HAPUS PENGUKURAN KUALITAS AIR
 // ============================================================
 async function handleDeleteMeasurement(measId, pondId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const m = getStoreMeasurementById(measId);
   const docText = m ? `Hari ke-${m.doc_days || m.shrimp_age_days || 1}` : "";
   const timeText = m ? formatDateTime(m.measured_at) : "";
@@ -554,6 +590,7 @@ async function handleDeleteMeasurement(measId, pondId) {
 }
 
 function openEditMeasurementModal(measId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const m = getStoreMeasurementById(measId);
   if (!m) {
     alert("Data pengukuran tidak ditemukan.");
@@ -621,6 +658,7 @@ function handleEditMeasurementBackdropClick(event) {
 
 function handleEditMeasurementSubmit(event) {
   event.preventDefault();
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
 
   const id = document.getElementById("edit-meas-id").value;
   const pondId = document.getElementById("edit-meas-pond-id").value;

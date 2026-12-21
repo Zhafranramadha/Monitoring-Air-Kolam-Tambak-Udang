@@ -943,6 +943,15 @@ function renderSingleTableRow(r) {
     ? `<span class="badge-season season-kemarau" style="font-size:0.7rem; padding: 2px 6px;">Kemarau</span>`
     : `<span class="badge-season season-penghujan" style="font-size:0.7rem; padding: 2px 6px;">Penghujan</span>`;
 
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
+  const actionCellHtml = isOwner ? "" : `
+      <td>
+        <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+          <button type="button" class="btn-table-edit" title="Edit Data Pengukuran" onclick="openEditMeasurementModal('${r.id}')">Edit</button>
+          <button type="button" class="btn-table-delete" title="Hapus Data Pengukuran" onclick="handleDeleteMeasurement('${r.id}')">Hapus</button>
+        </div>
+      </td>`;
+
   return `
     <tr>
       <td><strong>${formatDateTime(r.measured_at)}</strong></td>
@@ -961,13 +970,7 @@ function renderSingleTableRow(r) {
       <td>${formatParamVal(r.ph_val)}</td>
       <td>${formatParamVal(r.temp_val)}°C</td>
       <td>${statusBadge}</td>
-      <td class="text-muted">${escapeHtml(cleanUserName(r.operator_name || "-"))}</td>
-      <td>
-        <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
-          <button type="button" class="btn-table-edit" title="Edit Data Pengukuran" onclick="openEditMeasurementModal('${r.id}')">Edit</button>
-          <button type="button" class="btn-table-delete" title="Hapus Data Pengukuran" onclick="handleDeleteMeasurement('${r.id}')">Hapus</button>
-        </div>
-      </td>
+      <td class="text-muted">${escapeHtml(cleanUserName(r.operator_name || "-"))}</td>${actionCellHtml}
     </tr>
   `;
 }
@@ -1011,6 +1014,12 @@ function renderTable(records, resetLimit = true) {
   const tbody = document.getElementById("history-table-body");
   if (!tbody) return;
 
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
+  const actionTh = document.querySelector(".data-table thead th:last-child");
+  if (actionTh && actionTh.textContent.trim().toLowerCase() === "aksi") {
+    actionTh.style.display = isOwner ? "none" : "";
+  }
+
   activeTableRecords = records || [];
   if (resetLimit) {
     tableDisplayLimit = 15;
@@ -1019,7 +1028,7 @@ function renderTable(records, resetLimit = true) {
   if (activeTableRecords.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" style="text-align: center; padding: 36px 16px; color: var(--text-muted);">
+        <td colspan="${isOwner ? 8 : 9}" style="text-align: center; padding: 36px 16px; color: var(--text-muted);">
           <strong>Belum ada catatan pengukuran parameter air</strong>
           <p style="margin: 6px 0 14px; font-size: 0.85rem;">Tidak ada data pengukuran yang cocok dengan filter petak kolam atau rentang waktu yang dipilih.</p>
           <a href="dashboard.html" class="btn-action-primary btn-action-green" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.84rem; text-decoration: none;">
@@ -1041,6 +1050,7 @@ function renderTable(records, resetLimit = true) {
 // LOGIKA EDIT & HAPUS PENGUKURAN PADA HALAMAN RIWAYAT
 // ============================================================
 async function handleDeleteMeasurement(measId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const m = getStoreMeasurementById(measId);
   const docText = m ? `Hari ke-${m.doc_days || m.shrimp_age_days || 1}` : "";
   const timeText = m ? formatDateTime(m.measured_at) : "";
@@ -1057,6 +1067,7 @@ async function handleDeleteMeasurement(measId) {
 }
 
 function openEditMeasurementModal(measId) {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
   const m = getStoreMeasurementById(measId);
   if (!m) {
     alert("Data pengukuran tidak ditemukan.");
@@ -1123,6 +1134,7 @@ function handleEditMeasurementBackdropClick(event) {
 
 function handleEditMeasurementSubmit(event) {
   event.preventDefault();
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
 
   const id = document.getElementById("edit-meas-id").value;
 
